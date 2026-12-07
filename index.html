@@ -165,6 +165,13 @@
       color: var(--text-main);
     }
 
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
     @media print {
       body { background: #ffffff !important; color: #000000 !important; padding: 0; }
       .no-print { display: none !important; }
@@ -282,6 +289,11 @@
       </div>
 
       <canvas id="barChart" width="960" height="250"></canvas>
+      <div class="charts-grid">
+        <canvas id="rChart" width="540" height="240"></canvas>
+        <canvas id="xbarChart" width="540" height="240"></canvas>
+      </div>
+      <canvas id="interChart" width="960" height="250"></canvas>
     </div>
 
     <div class="card no-print">
@@ -507,6 +519,7 @@
       document.getElementById("themeBtn").textContent = isLight ? "สลับเป็นโหมดมืด" : "สลับเป็นโหมดสว่าง";
       if (lastReportData) {
         drawChart(lastReportData.pctSV_GRR, lastReportData.pctSV_Rep, lastReportData.pctSV_Reprod, lastReportData.pctSV_Part);
+        drawMSACharts(lastReportData.rawMatrix);
       }
     }
 
@@ -820,6 +833,7 @@
       };
 
       drawChart(pctSV_GRR, pctSV_Rep, pctSV_Reprod, pctSV_Part);
+      drawMSACharts(y);
     }
 
     function exportCSV() {
@@ -890,6 +904,110 @@
         ctx.font = "12px sans-serif";
         ctx.fillText(item.label, x + 2, baseY + 20);
       });
+    }
+
+    function drawMSACharts(y) {
+      if (!y) return;
+      const ranges = [], means = [];
+      const cellMeans = Array.from({ length: PARTS }, () => Array(APPRAISERS).fill(0));
+      for (let a = 0; a < APPRAISERS; a++) {
+        for (let p = 0; p < PARTS; p++) {
+          const vals = y[p][a];
+          const mn = vals.reduce((s, v) => s + v, 0) / TRIALS;
+          const rg = Math.max(...vals) - Math.min(...vals);
+          cellMeans[p][a] = mn;
+          means.push(mn);
+          ranges.push(rg);
+        }
+      }
+      const rBar = ranges.reduce((s, v) => s + v, 0) / ranges.length;
+      const xBar = means.reduce((s, v) => s + v, 0) / means.length;
+      drawControlChart("rChart", "R Chart by Appraiser (Repeatability)", ranges, rBar, 2.574 * rBar, 0, "#6366f1");
+      drawControlChart("xbarChart", "X-bar Chart by Appraiser (Part-to-Part)", means, xBar, xBar + 1.023 * rBar, xBar - 1.023 * rBar, "#0284c7");
+      drawInteractionChart("interChart", cellMeans);
+    }
+
+    function drawControlChart(canvasId, title, pts, cl, ucl, lcl, color) {
+      const st = getComputedStyle(document.body);
+      const txt = st.getPropertyValue("--text-strong").trim() || "#f8fafc";
+      const muted = st.getPropertyValue("--text-muted").trim() || "#94a3b8";
+      const c = document.getElementById(canvasId), ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      const pad = { t: 32, r: 62, b: 28, l: 48 };
+      const w = c.width - pad.l - pad.r, h = c.height - pad.t - pad.b;
+      const minV = Math.min(...pts, lcl, cl), maxV = Math.max(...pts, ucl, cl);
+      const span = (maxV - minV) || 1;
+      const getY = v => pad.t + h - ((v - minV) / span) * h;
+      const getX = i => pad.l + (i / (pts.length - 1)) * w;
+
+      ctx.fillStyle = txt; ctx.font = "bold 12px sans-serif";
+      ctx.fillText(title, pad.l, 18);
+
+      ctx.strokeStyle = muted; ctx.setLineDash([2, 4]);
+      [10, 20].forEach(idx => {
+        const x = (getX(idx - 1) + getX(idx)) / 2;
+        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + h); ctx.stroke();
+      });
+
+      const drawRef = (val, label, col, dash) => {
+        const y = getY(val);
+        ctx.strokeStyle = col; ctx.setLineDash(dash);
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + w, y); ctx.stroke();
+        ctx.fillStyle = col; ctx.font = "10px sans-serif";
+        ctx.fillText(`${label}:${val.toFixed(3)}`, pad.l + w + 4, y + 3);
+      };
+      drawRef(ucl, "UCL", "#ef4444", [4, 3]);
+      drawRef(cl, "CL", "#22c55e", []);
+      drawRef(lcl, "LCL", "#ef4444", [4, 3]);
+
+      ctx.setLineDash([]); ctx.strokeStyle = color; ctx.lineWidth = 1.5;
+      for (let a = 0; a < APPRAISERS; a++) {
+        ctx.beginPath();
+        for (let p = 0; p < PARTS; p++) {
+          const i = a * PARTS + p, x = getX(i), y = getY(pts[i]);
+          p === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.fillStyle = muted; ctx.font = "11px sans-serif";
+        ctx.fillText(`App ${String.fromCharCode(65 + a)}`, getX(a * PARTS + 4), c.height - 8);
+      }
+      pts.forEach((v, i) => {
+        ctx.fillStyle = (v > ucl || v < lcl) ? "#ef4444" : color;
+        ctx.beginPath(); ctx.arc(getX(i), getY(v), 3, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+
+    function drawInteractionChart(canvasId, cellMeans) {
+      const st = getComputedStyle(document.body);
+      const txt = st.getPropertyValue("--text-strong").trim() || "#f8fafc";
+      const muted = st.getPropertyValue("--text-muted").trim() || "#94a3b8";
+      const c = document.getElementById(canvasId), ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      const pad = { t: 32, r: 90, b: 30, l: 55 };
+      const w = c.width - pad.l - pad.r, h = c.height - pad.t - pad.b;
+      const flat = cellMeans.flat();
+      const minV = Math.min(...flat), maxV = Math.max(...flat), span = (maxV - minV) || 1;
+      const getY = v => pad.t + h - ((v - minV) / span) * h;
+      const getX = p => pad.l + (p / (PARTS - 1)) * w;
+
+      ctx.fillStyle = txt; ctx.font = "bold 12px sans-serif";
+      ctx.fillText("Part × Appraiser Interaction Plot (Reproducibility)", pad.l, 18);
+
+      const colors = ["#38bdf8", "#f59e0b", "#10b981"];
+      for (let a = 0; a < APPRAISERS; a++) {
+        ctx.strokeStyle = colors[a]; ctx.lineWidth = 2; ctx.beginPath();
+        for (let p = 0; p < PARTS; p++) {
+          const x = getX(p), y = getY(cellMeans[p][a]);
+          p === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.fillStyle = colors[a]; ctx.font = "bold 11px sans-serif";
+        ctx.fillText(`— App ${String.fromCharCode(65 + a)}`, pad.l + w + 12, pad.t + 16 + a * 18);
+      }
+      ctx.fillStyle = muted; ctx.font = "11px sans-serif";
+      for (let p = 0; p < PARTS; p++) ctx.fillText(`P${p + 1}`, getX(p) - 6, c.height - 10);
     }
 
     applySavedTheme();
