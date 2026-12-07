@@ -269,7 +269,7 @@
     const STORAGE_KEY_USER = "grr_anova_user_v1";
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxtkLcSvGeHvMpfrCn2uD12_LTKh0R3s_5u4IHhIncB2s-wR95X6hFX15KV3rA64P07/exec";
 
-    let lastReportData = null, onlineLogs = [], masterList = [], currentUser = null;
+    let lastReportData = null, onlineLogs = [], masterList = [], currentUser = null, authToken = null;
 
     function setCloudStatus(msg) { document.getElementById("cloudStatus").textContent = msg; }
     function togglePwd(id, btn) {
@@ -278,29 +278,60 @@
       btn.textContent = el.type === "password" ? "👁️" : "🙈";
     }
 
-    // --- Auth & Role ---
+    // --- Auth & Session Token ---
     function loadSavedUser() {
-      try { currentUser = JSON.parse(localStorage.getItem(STORAGE_KEY_USER)); } catch (e) { currentUser = null; }
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_USER));
+        if (saved && saved.token && saved.user) {
+          authToken = saved.token;
+          currentUser = saved.user;
+        }
+      } catch (e) { currentUser = null; authToken = null; }
       updateAuthUI();
     }
+
     function updateAuthUI() {
       const badge = document.getElementById("userBadge");
       const btnIn = document.getElementById("btnLoginOpen");
       const btnOut = document.getElementById("btnLogout");
       const btnClear = document.getElementById("btnClearAll");
-      if (currentUser) {
+      if (currentUser && authToken) {
         badge.textContent = `👤 ${currentUser.name} [${currentUser.role}]`;
         btnIn.style.display = "none"; btnOut.style.display = "inline-block";
         btnClear.style.display = currentUser.role === "OWNER" ? "inline-block" : "none";
       } else {
-        badge.textContent = "👤 Guest (ดู/คำนวณ)";
+        badge.textContent = "🔒 ยังไม่เข้าสู่ระบบ";
         btnIn.style.display = "inline-block"; btnOut.style.display = "none"; btnClear.style.display = "none";
       }
       renderOnlineHistory();
     }
+
     function openLoginModal() { document.getElementById("loginMsg").textContent = ""; document.getElementById("loginModal").classList.add("open"); }
     function closeLoginModal() { document.getElementById("loginModal").classList.remove("open"); }
-    function logoutUser() { localStorage.removeItem(STORAGE_KEY_USER); currentUser = null; updateAuthUI(); }
+
+    async function logoutUser(silent = false) {
+      if (authToken && !silent) {
+        fetch(GAS_WEB_APP_URL, {
+          method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "logout", token: authToken })
+        }).catch(() => {});
+      }
+      localStorage.removeItem(STORAGE_KEY_USER);
+      currentUser = null; authToken = null; onlineLogs = []; masterList = [];
+      renderMasterDropdown();
+      updateAuthUI();
+      setCloudStatus("🔒 ออกจากระบบแล้ว");
+    }
+
+    function handleAuthError(data) {
+      if (data && data.status === "unauthorized") {
+        logoutUser(true);
+        openLoginModal();
+        document.getElementById("loginMsg").textContent = "⚠️ " + (data.message || "กรุณาเข้าสู่ระบบใหม่");
+        return true;
+      }
+      return false;
+    }
 
     async function submitLogin() {
       const email = document.getElementById("loginEmail").value.trim();
@@ -316,12 +347,171 @@
         });
         const data = await res.json();
         if (data.status !== "success") throw new Error(data.message);
+        authToken = data.token;
         currentUser = data.user;
-        localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(currentUser));
+        localStorage.setItem(STORAGE_KEY_USER, JSON.stringify({ token: authToken, user: currentUser }));
+        document.getElementById("loginPassword").value = "";
         closeLoginModal();
         updateAuthUI();
+        await loadFromGoogleSheet();
       } catch (err) { msg.textContent = "❌ " + err.message; }
       finally { btn.disabled = false; }
+    }
+
+    // --- Google Sheets API (Token Protected) ---
+    async function loadFromGoogleSheet() {
+      if (!authToken) {
+        setCloudStatus("🔒 กรุณาเข้าสู่ระบบเพื่อดูข้อมูลออนไลน์");
+        document.getElementById("historyBody").innerHTML = `<tr><td colspan="10" style="color:var(--text-muted);">กรุณากดปุ่ม "เข้าสู่ระบบ" ด้านบนเพื่อโหลดข้อมูลออนไลน์</td></tr>`;
+        return;
+      }
+      setCloudStatus("⏳ กำลังโหลดข้อมูลออนไลน์...");
+      try {
+        const res = await fetch(`${GAS_WEB_APP_URL}?token=${encodeURIComponent(authToken)}`);
+        const data = await res.json();
+        if (handleAuthError(data)) return;
+        if (data.status !== "success") throw new Error(data.message);
+        onlineLogs = data.logs || [];
+        masterList = data.masters || [];
+        renderMasterDropdown();
+        renderOnlineHistory();
+        setCloudStatus(`✅ ซิงก์แล้ว (${onlineLogs.length} รายการ)`);
+      } catch (err) {
+        setCloudStatus("❌ โหลดไม่สำเร็จ: " + err.message);
+      }
+    }
+
+    function renderMasterDropdown() {
+      document.getElementById("masterSelect").innerHTML = `<option value="">-- เลือกข้อมูลพื้นฐาน (Master Data) --</option>` +
+        masterList.map((m, i) => `<option value="${i}">${m.Customer} | ${m.Part_No} - ${m.Characteristic}</option>`).join("");
+    }
+    function applyMasterData() {
+      const idx = document.getElementById("masterSelect").value;
+      if (idx === "") return;
+      const m = masterList[idx];
+      document.getElementById("customer").value = m.Customer || "FORD";
+      document.getElementById("partNo").value = m.Part_No || "";
+      document.getElementById("charName").value = m.Characteristic || "";
+      document.getElementById("gageId").value = m.Gage_ID || "";
+      document.getElementById("lsl").value = m.LSL ?? "";
+      document.getElementById("usl").value = m.USL ?? "";
+    }
+
+    async function saveToGoogleSheet() {
+      if (!authToken) { openLoginModal(); return; }
+      if (!lastReportData) { alert("กรุณากดคำนวณ GR&R ก่อนบันทึก"); return; }
+      const btn = document.getElementById("btnSaveCloud");
+      btn.disabled = true; setCloudStatus("⏳ กำลังบันทึก...");
+      try {
+        const payload = {
+          ...lastReportData,
+          token: authToken,
+          pctSV_GRR: Number(lastReportData.pctSV_GRR.toFixed(2)),
+          pctTol_GRR: lastReportData.pctTol_GRR !== null ? Number(lastReportData.pctTol_GRR.toFixed(2)) : ""
+        };
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (handleAuthError(data)) return;
+        if (data.status !== "success") throw new Error(data.message);
+        setCloudStatus(`✅ บันทึกสำเร็จ (${data.studyId})`);
+        await loadFromGoogleSheet();
+      } catch (err) { setCloudStatus("❌ บันทึกไม่สำเร็จ: " + err.message); }
+      finally { btn.disabled = false; }
+    }
+
+    async function saveMasterData() {
+      if (!authToken) { openLoginModal(); return; }
+      const payload = {
+        action: "save_master", token: authToken, customer: document.getElementById("customer").value,
+        partNo: document.getElementById("partNo").value.trim(), partName: "",
+        charName: document.getElementById("charName").value.trim(), gageId: document.getElementById("gageId").value.trim(),
+        lsl: document.getElementById("lsl").value, usl: document.getElementById("usl").value
+      };
+      if (!payload.partNo) { alert("กรุณากรอก Part No. ก่อน"); return; }
+      setCloudStatus("⏳ กำลังบันทึก Master...");
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+        const data = await res.json();
+        if (handleAuthError(data)) return;
+        if (data.status !== "success") throw new Error(data.message);
+        setCloudStatus(`✅ เพิ่ม Master สำเร็จ`);
+        await loadFromGoogleSheet();
+      } catch (err) { setCloudStatus("❌ " + err.message); }
+    }
+
+    async function deleteMasterData() {
+      if (!authToken || !["OWNER", "APPROVER"].includes(currentUser?.role)) { alert("เฉพาะ OWNER หรือ APPROVER เท่านั้น"); return; }
+      const idx = document.getElementById("masterSelect").value;
+      if (idx === "") { alert("กรุณาเลือก Master Data ที่จะลบ"); return; }
+      const m = masterList[idx];
+      if (!confirm(`ลบ Master: ${m.Part_No}?`)) return;
+      setCloudStatus("⏳ กำลังลบ Master...");
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "delete_master", token: authToken, masterId: m.Master_ID })
+        });
+        const data = await res.json();
+        if (handleAuthError(data)) return;
+        if (data.status !== "success") throw new Error(data.message);
+        setCloudStatus("✅ ลบ Master สำเร็จ");
+        await loadFromGoogleSheet();
+      } catch (err) { setCloudStatus("❌ " + err.message); }
+    }
+
+    async function approveOnlineLog(studyId) {
+      if (!authToken || !["OWNER", "APPROVER"].includes(currentUser?.role)) { alert("ไม่มีสิทธิ์อนุมัติ"); return; }
+      if (!confirm(`ยืนยันอนุมัติ (APPROVE) รายการ ${studyId}?`)) return;
+      setCloudStatus("⏳ กำลังอนุมัติ...");
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "approve_log", token: authToken, studyId, approvalStatus: "APPROVED" })
+        });
+        const data = await res.json();
+        if (handleAuthError(data)) return;
+        if (data.status !== "success") throw new Error(data.message);
+        setCloudStatus(`✅ อนุมัติ ${studyId} แล้ว`);
+        await loadFromGoogleSheet();
+      } catch (err) { setCloudStatus("❌ " + err.message); }
+    }
+
+    async function deleteOnlineLog(studyId) {
+      if (!authToken || !["OWNER", "APPROVER"].includes(currentUser?.role)) { alert("เฉพาะ OWNER หรือ APPROVER เท่านั้น"); return; }
+      if (!confirm(`ยืนยันลบรายการ ${studyId}?`)) return;
+      setCloudStatus("⏳ กำลังลบ...");
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "delete_log", token: authToken, studyId })
+        });
+        const data = await res.json();
+        if (handleAuthError(data)) return;
+        if (data.status !== "success") throw new Error(data.message);
+        setCloudStatus(`✅ ลบ ${studyId} สำเร็จ`);
+        await loadFromGoogleSheet();
+      } catch (err) { setCloudStatus("❌ " + err.message); }
+    }
+
+    async function clearAllDatabase() {
+      if (!authToken || currentUser?.role !== "OWNER") return;
+      const pwd = prompt("⚠️ ยืนยันล้างข้อมูล Studies_Log ทั้งหมด?\nระบบจะส่งไฟล์ Backup ไปที่อีเมล Master Owner ก่อนลบ\n\nกรุณากรอกรหัสผ่าน OWNER เพื่อยืนยัน:");
+      if (!pwd) return;
+      setCloudStatus("⏳ กำลังส่ง Backup และล้างข้อมูล...");
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "clear_all", token: authToken, password: pwd })
+        });
+        const data = await res.json();
+        if (handleAuthError(data)) return;
+        if (data.status !== "success") throw new Error(data.message);
+        alert("✅ " + data.message);
+        await loadFromGoogleSheet();
+      } catch (err) { alert("❌ " + err.message); setCloudStatus("❌ " + err.message); }
     }
 
     // --- Google Sheets API ---
@@ -447,23 +637,6 @@
         setCloudStatus(`✅ ลบ ${studyId} สำเร็จ`);
         await loadFromGoogleSheet();
       } catch (err) { setCloudStatus("❌ " + err.message); }
-    }
-
-    async function clearAllDatabase() {
-      if (!currentUser || currentUser.role !== "OWNER") return;
-      const pwd = prompt("⚠️ ยืนยันล้างข้อมูล Studies_Log ทั้งหมด?\nระบบจะส่งไฟล์ Backup ไปที่อีเมล Master Owner ก่อนลบ\n\nกรุณากรอกรหัสผ่าน OWNER เพื่อยืนยัน:");
-      if (!pwd) return;
-      setCloudStatus("⏳ กำลังส่ง Backup และล้างข้อมูล...");
-      try {
-        const res = await fetch(GAS_WEB_APP_URL, {
-          method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "clear_all", userEmail: currentUser.email, password: pwd })
-        });
-        const data = await res.json();
-        if (data.status !== "success") throw new Error(data.message);
-        alert("✅ " + data.message);
-        await loadFromGoogleSheet();
-      } catch (err) { alert("❌ " + err.message); setCloudStatus("❌ " + err.message); }
     }
 
     function renderOnlineHistory() {
