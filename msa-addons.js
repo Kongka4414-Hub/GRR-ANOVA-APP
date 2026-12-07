@@ -4,10 +4,17 @@
 (function () {
   // 1) ซ่อมกล่องกราฟ ANOVA อัตโนมัติหาก rChart / xbarChart / interChart หายไปจาก index.html
   function ensureAnovaChartsContainer() {
-    document.querySelectorAll("#resultCard > canvas").forEach(el => el.remove());
+    const validIds = new Set(["barChart", "rChart", "xbarChart", "interChart", "kappaAgreeChart", "kappaValChart"]);
+    document.querySelectorAll("#resultCard canvas").forEach(el => {
+      if (!validIds.has(el.id) || (!el.closest("#anovaChartsWrap") && !el.closest("#kappaChartsWrap"))) {
+        const p = el.parentElement;
+        el.remove();
+        if (p && p.id !== "resultCard" && p.children.length === 0) p.remove();
+      }
+    });
     const aWrap = document.getElementById("anovaChartsWrap");
     if (!aWrap) return;
-    if (!document.getElementById("rChart") || !document.getElementById("xbarChart") || !document.getElementById("interChart")) {
+    if (aWrap.querySelectorAll("canvas").length !== 4 || !document.getElementById("rChart") || !document.getElementById("xbarChart") || !document.getElementById("interChart")) {
       aWrap.innerHTML =
         '<canvas id="barChart" width="960" height="230"></canvas>' +
         '<div class="charts-grid">' +
@@ -17,6 +24,7 @@
         '<canvas id="interChart" width="960" height="230"></canvas>';
     }
   }
+  
 
   // 2) สร้างกล่องกราฟ Kappa อัตโนมัติ
   function ensureKappaChartsContainer() {
