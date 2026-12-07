@@ -16,8 +16,8 @@
       --accent: #38bdf8;
       --btn-primary: #0284c7;
       --btn-primary-hover: #0369a1;
-      --btn-365: #0f766e;
-      --btn-365-hover: #115e59;
+      --btn-cloud: #0f766e;
+      --btn-cloud-hover: #115e59;
       --btn-sec: #334155;
       --btn-sec-hover: #475569;
       --border: #334155;
@@ -38,8 +38,8 @@
       --accent: #0369a1;
       --btn-primary: #0284c7;
       --btn-primary-hover: #0369a1;
-      --btn-365: #0f766e;
-      --btn-365-hover: #115e59;
+      --btn-cloud: #0f766e;
+      --btn-cloud-hover: #115e59;
       --btn-sec: #e2e8f0;
       --btn-sec-hover: #cbd5e1;
       --border: #cbd5e1;
@@ -103,22 +103,13 @@
       transition: background-color 0.15s ease, transform 0.05s ease;
     }
     button:active { transform: scale(0.99); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-primary { background: var(--btn-primary); color: #ffffff; }
     .btn-primary:hover { background: var(--btn-primary-hover); }
-    .btn-365 { background: var(--btn-365); color: #ffffff; }
-    .btn-365:hover { background: var(--btn-365-hover); }
+    .btn-cloud { background: var(--btn-cloud); color: #ffffff; }
+    .btn-cloud:hover { background: var(--btn-cloud-hover); }
     .btn-secondary { background: var(--btn-sec); color: var(--text-strong); border-color: var(--border); }
     .btn-secondary:hover { background: var(--btn-sec-hover); }
-
-    .hint-box {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      background: var(--bg-input);
-      border: 1px dashed var(--border-input);
-      font-size: 12.5px;
-      color: var(--text-muted);
-    }
 
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
     th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: center; }
@@ -188,7 +179,7 @@
     <div class="topbar">
       <div>
         <h1>ANOVA Gage R&R Calculator</h1>
-        <div class="sub">สำหรับงานตรวจสอบระบบการวัดตามแนวทาง AIAG MSA (รองรับเกณฑ์สำหรับลูกค้า Ford / Isuzu) — 10 ชิ้นงาน × 3 ผู้วัด × 3 รอบ</div>
+        <div class="sub">สำหรับงานตรวจสอบระบบการวัดตามแนวทาง AIAG MSA (รองรับเกณฑ์ Ford / Isuzu) — 10 ชิ้นงาน × 3 ผู้วัด × 3 รอบ</div>
       </div>
       <div class="btn-row no-print" style="margin-top:0;">
         <button class="btn-secondary" id="themeBtn" onclick="toggleTheme()">สลับเป็นโหมดสว่าง</button>
@@ -229,16 +220,18 @@
       </div>
 
       <div class="btn-row no-print">
-        <button class="btn-primary" onclick="calculateGRR(true)">คำนวณ &amp; บันทึกในเครื่อง</button>
-        <button class="btn-365" onclick="sendToSharePoint365()">ส่งข้อมูลเข้า SharePoint 365</button>
+        <select id="masterSelect" onchange="applyMasterData()" style="width:auto; min-width:240px;">
+          <option value="">-- เลือกข้อมูลพื้นฐาน (Master Data) --</option>
+        </select>
+        <button class="btn-primary" onclick="calculateGRR()">คำนวณ GR&amp;R</button>
+        <button class="btn-cloud" id="btnSaveCloud" onclick="saveToGoogleSheet()">บันทึกขึ้น Google Sheets</button>
+        <button class="btn-secondary" onclick="saveMasterData()">เพิ่มเป็น Master Data</button>
+        <button class="btn-secondary" onclick="loadFromGoogleSheet()">รีเฟรชประวัติออนไลน์</button>
         <button class="btn-secondary" onclick="openPasteModal()">วางข้อมูลจาก Excel</button>
         <button class="btn-secondary" onclick="exportCSV()">ส่งออกไฟล์ CSV</button>
         <button class="btn-secondary" onclick="fillSampleData()">เติมข้อมูลตัวอย่าง</button>
         <button class="btn-secondary" onclick="clearData()">ล้างค่าการวัด</button>
-      </div>
-
-      <div class="hint-box no-print">
-        <strong>วิธีส่งเข้า SharePoint 365:</strong> กดปุ่ม <strong>"คำนวณ &amp; บันทึกในเครื่อง"</strong> ก่อน จากนั้นกดปุ่มสีเขียวเข้ม <strong>"ส่งข้อมูลเข้า SharePoint 365"</strong> ระบบจะเปิดหน้า Microsoft Forms ที่กรอกผลทั้งหมดไว้ให้แล้ว เพียงกดปุ่ม <strong>Submit</strong> ข้อมูลจะถูกบันทึกลงไฟล์ Excel ใน SharePoint อัตโนมัติครับ
+        <span id="cloudStatus" style="font-size:12.5px; color:var(--accent); font-weight:600;"></span>
       </div>
     </div>
 
@@ -293,8 +286,8 @@
 
     <div class="card no-print">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <strong>ประวัติการคำนวณที่บันทึกไว้ในเครื่องนี้ (History)</strong>
-        <button class="btn-secondary" style="padding:6px 12px; font-size:12px;" onclick="clearHistory()">ล้างประวัติทั้งหมด</button>
+        <strong>ประวัติการคำนวณออนไลน์ (Google Sheets Database)</strong>
+        <button class="btn-secondary" style="padding:6px 12px; font-size:12px;" onclick="loadFromGoogleSheet()">ดึงข้อมูลล่าสุด</button>
       </div>
       <div class="table-wrap">
         <table>
@@ -312,7 +305,7 @@
             </tr>
           </thead>
           <tbody id="historyBody">
-            <tr><td colspan="9" style="color:var(--text-muted);">ยังไม่มีประวัติที่บันทึกไว้</td></tr>
+            <tr><td colspan="9" style="color:var(--text-muted);">กำลังโหลดข้อมูลออนไลน์...</td></tr>
           </tbody>
         </table>
       </div>
@@ -324,9 +317,9 @@
     <div class="modal-box">
       <strong style="font-size:16px; color:var(--accent);">วางข้อมูลจาก Excel (10 แถว × 9 คอลัมน์)</strong>
       <p style="font-size:13px; color:var(--text-muted); margin:8px 0;">
-        คัดลอกช่วงข้อมูลตัวเลข 10 ชิ้นงาน × 9 คอลัมน์ (A-T1, A-T2, A-T3, B-T1, B-T2, B-T3, C-T1, C-T2, C-T3) จาก Excel แล้วนำมาวางในช่องด้านล่างนี้ครับ
+        คัดลอกช่วงข้อมูลตัวเลข 10 ชิ้นงาน × 9 คอลัมน์ (A-T1..T3, B-T1..T3, C-T1..T3) จาก Excel แล้วนำมาวางในช่องด้านล่าง
       </p>
-      <textarea id="excelPasteArea" rows="10" placeholder="วางข้อมูลจาก Excel ที่นี่ (คั่นด้วย Tab หรือช่องว่าง/จุลภาค)..."></textarea>
+      <textarea id="excelPasteArea" rows="10" placeholder="วางข้อมูลจาก Excel ที่นี่..."></textarea>
       <div class="btn-row" style="justify-content:flex-end;">
         <button class="btn-secondary" onclick="closePasteModal()">ยกเลิก</button>
         <button class="btn-primary" onclick="applyExcelPaste()">นำข้อมูลลงตาราง</button>
@@ -336,47 +329,165 @@
 
   <script>
     const PARTS = 10, APPRAISERS = 3, TRIALS = 3;
-    const STORAGE_KEY_HISTORY = "grr_anova_history_v1";
     const STORAGE_KEY_THEME = "grr_anova_theme_v1";
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxtkLcSvGeHvMpfrCn2uD12_LTKh0R3s_5u4IHhIncB2s-wR95X6hFX15KV3rA64P07/exec";
+
     let lastReportData = null;
+    let onlineLogs = [];
+    let masterList = [];
 
-    // Microsoft Forms Pre-fill Configuration (GRR_Record_Submission)
-    const MS_FORMS_BASE_URL = "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=COpyLLMtmU2cKFS1OTAmcwuvqdvjWLFOiksyK91fvzJUNkQ1OUtZU1NXVjJNUExISkxQODAyWFNJMS4u";
-    const MS_FORMS_FIELDS = {
-      customer: "r400e34bfb080431e95eabdf08b16af09",
-      partNo: "re322171569014477be1d776ab55b1e53",
-      charName: "rdc44661be86644a98d86bf127ce525ac",
-      gageId: "r12ab0dcb3247462fab02a3f4a50adf52",
-      lsl: "r35eed58cc21048789afe37db61ee160f",
-      usl: "r77b0abb2ba39471b9cbbb2e97c8cb261",
-      pctSV_GRR: "r40b18c053d3a4dc5a77e53ffd4fb2370",
-      pctTol_GRR: "r51f0e9e4b59b406eae5efa12f19d1e25",
-      ndc: "r05a83fdea42b4977b69607cd2216a28f",
-      statusCode: "rc90c5370b6f44bf1899cd801a33cadb5",
-      rawMatrix: "r2a1194cd93844ebbbc1f768d6cf8b184"
-    };
+    function setCloudStatus(msg) {
+      const el = document.getElementById("cloudStatus");
+      if (el) el.textContent = msg;
+    }
 
-    function sendToSharePoint365() {
+    async function loadFromGoogleSheet() {
+      setCloudStatus("⏳ กำลังโหลดข้อมูลออนไลน์...");
+      try {
+        const res = await fetch(GAS_WEB_APP_URL);
+        const data = await res.json();
+        if (data.status !== "success") throw new Error(data.message);
+        onlineLogs = data.logs || [];
+        masterList = data.masters || [];
+        renderMasterDropdown();
+        renderOnlineHistory();
+        setCloudStatus(`✅ ซิงก์แล้ว (${onlineLogs.length} รายการ)`);
+      } catch (err) {
+        setCloudStatus("❌ โหลดไม่สำเร็จ: " + err.message);
+        document.getElementById("historyBody").innerHTML =
+          `<tr><td colspan="9" style="color:var(--fail);">ไม่สามารถเชื่อมต่อฐานข้อมูลออนไลน์ได้</td></tr>`;
+      }
+    }
+
+    function renderMasterDropdown() {
+      const sel = document.getElementById("masterSelect");
+      sel.innerHTML = `<option value="">-- เลือกข้อมูลพื้นฐาน (Master Data) --</option>` +
+        masterList.map((m, i) => `<option value="${i}">${m.Customer} | ${m.Part_No} - ${m.Characteristic}</option>`).join("");
+    }
+
+    function applyMasterData() {
+      const idx = document.getElementById("masterSelect").value;
+      if (idx === "") return;
+      const m = masterList[idx];
+      document.getElementById("customer").value = m.Customer || "FORD";
+      document.getElementById("partNo").value = m.Part_No || "";
+      document.getElementById("charName").value = m.Characteristic || "";
+      document.getElementById("gageId").value = m.Gage_ID || "";
+      document.getElementById("lsl").value = m.LSL ?? "";
+      document.getElementById("usl").value = m.USL ?? "";
+    }
+
+    async function saveToGoogleSheet() {
       if (!lastReportData) {
-        alert("กรุณากดปุ่ม 'คำนวณ & บันทึกในเครื่อง' ก่อนส่งข้อมูลเข้า SharePoint 365 ครับ");
+        alert("กรุณากดคำนวณ GR&R ก่อนบันทึก");
         return;
       }
-      const d = lastReportData;
-      const params = new URLSearchParams();
-      params.set(MS_FORMS_FIELDS.customer, d.customer || "");
-      params.set(MS_FORMS_FIELDS.partNo, d.partNo || "");
-      params.set(MS_FORMS_FIELDS.charName, d.charName || "");
-      params.set(MS_FORMS_FIELDS.gageId, d.gageId || "");
-      params.set(MS_FORMS_FIELDS.lsl, !Number.isNaN(d.lsl) ? String(d.lsl) : "");
-      params.set(MS_FORMS_FIELDS.usl, !Number.isNaN(d.usl) ? String(d.usl) : "");
-      params.set(MS_FORMS_FIELDS.pctSV_GRR, d.pctSV_GRR.toFixed(2));
-      params.set(MS_FORMS_FIELDS.pctTol_GRR, d.pctTol_GRR !== null ? d.pctTol_GRR.toFixed(2) : "N/A");
-      params.set(MS_FORMS_FIELDS.ndc, String(d.ndc));
-      params.set(MS_FORMS_FIELDS.statusCode, d.statusCode || "");
-      params.set(MS_FORMS_FIELDS.rawMatrix, JSON.stringify(d.rawMatrix || []));
+      const btn = document.getElementById("btnSaveCloud");
+      btn.disabled = true;
+      setCloudStatus("⏳ กำลังบันทึกขึ้น Google Sheets...");
+      try {
+        const payload = {
+          ...lastReportData,
+          pctSV_GRR: Number(lastReportData.pctSV_GRR.toFixed(2)),
+          pctTol_GRR: lastReportData.pctTol_GRR !== null ? Number(lastReportData.pctTol_GRR.toFixed(2)) : ""
+        };
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.status !== "success") throw new Error(data.message);
+        setCloudStatus(`✅ บันทึกสำเร็จ (${data.studyId})`);
+        await loadFromGoogleSheet();
+      } catch (err) {
+        setCloudStatus("❌ บันทึกไม่สำเร็จ: " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
 
-      const targetUrl = `${MS_FORMS_BASE_URL}&${params.toString()}`;
-      window.open(targetUrl, "_blank", "noopener");
+    async function saveMasterData() {
+      const payload = {
+        action: "save_master",
+        customer: document.getElementById("customer").value,
+        partNo: document.getElementById("partNo").value.trim(),
+        partName: "",
+        charName: document.getElementById("charName").value.trim(),
+        gageId: document.getElementById("gageId").value.trim(),
+        lsl: document.getElementById("lsl").value,
+        usl: document.getElementById("usl").value
+      };
+      if (!payload.partNo) {
+        alert("กรุณากรอก Part No. ก่อนบันทึก Master Data");
+        return;
+      }
+      setCloudStatus("⏳ กำลังบันทึก Master Data...");
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.status !== "success") throw new Error(data.message);
+        setCloudStatus(`✅ เพิ่ม Master Data สำเร็จ (${data.id})`);
+        await loadFromGoogleSheet();
+      } catch (err) {
+        setCloudStatus("❌ เพิ่ม Master Data ไม่สำเร็จ: " + err.message);
+      }
+    }
+
+    function renderOnlineHistory() {
+      const tbody = document.getElementById("historyBody");
+      if (!onlineLogs.length) {
+        tbody.innerHTML = `<tr><td colspan="9" style="color:var(--text-muted);">ยังไม่มีประวัติออนไลน์</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = onlineLogs.map((item, idx) => {
+        const cls = item.Status === "PASS" ? "pass" : (item.Status === "MARGINAL" ? "warn" : "fail");
+        const sv = Number(item.Pct_GRR_SV);
+        const tol = item.Pct_GRR_Tol !== "" && item.Pct_GRR_Tol !== null && item.Pct_GRR_Tol !== undefined
+          ? Number(item.Pct_GRR_Tol).toFixed(2) + "%"
+          : "N/A";
+        return `
+          <tr>
+            <td>${item.Timestamp || "-"}</td>
+            <td>${item.Customer || "-"}</td>
+            <td>${item.Part_No || "-"}</td>
+            <td>${item.Characteristic || "-"}</td>
+            <td><strong>${!Number.isNaN(sv) ? sv.toFixed(2) + "%" : "-"}</strong></td>
+            <td>${tol}</td>
+            <td>${item.ndc ?? "-"}</td>
+            <td class="${cls}"><strong>${item.Status || "-"}</strong></td>
+            <td><button class="btn-secondary" style="padding:4px 10px; font-size:12px;" onclick="loadOnlineItem(${idx})">เปิดดู</button></td>
+          </tr>`;
+      }).join("");
+    }
+
+    function loadOnlineItem(idx) {
+      const item = onlineLogs[idx];
+      if (!item) return;
+      document.getElementById("customer").value = item.Customer || "FORD";
+      document.getElementById("partNo").value = item.Part_No || "";
+      document.getElementById("charName").value = item.Characteristic || "";
+      document.getElementById("gageId").value = item.Gage_ID || "";
+      document.getElementById("lsl").value = item.LSL ?? "";
+      document.getElementById("usl").value = item.USL ?? "";
+      try {
+        const raw = typeof item.Raw_Data_JSON === "string" ? JSON.parse(item.Raw_Data_JSON) : item.Raw_Data_JSON;
+        if (Array.isArray(raw)) {
+          for (let p = 0; p < PARTS; p++) {
+            for (let a = 0; a < APPRAISERS; a++) {
+              for (let t = 0; t < TRIALS; t++) {
+                document.getElementById(`cell_${p}_${a}_${t}`).value = raw[p]?.[a]?.[t] ?? "";
+              }
+            }
+          }
+        }
+      } catch (e) {}
+      calculateGRR();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function applySavedTheme() {
@@ -478,12 +589,12 @@
       const text = document.getElementById("excelPasteArea").value;
       const matrix = parseMatrixText(text);
       if (!matrix.length || !matrix[0].length) {
-        alert("ไม่พบข้อมูลตัวเลข กรุณาคัดลอกข้อมูลจาก Excel แล้ววางใหม่ครับ");
+        alert("ไม่พบข้อมูลตัวเลข กรุณาคัดลอกข้อมูลจาก Excel แล้ววางใหม่");
         return;
       }
       const count = applyMatrixToTable(matrix, 0, 0);
       closePasteModal();
-      alert(`นำข้อมูลลงตารางเรียบร้อย ${count} ช่อง สามารถกด "คำนวณ & บันทึกในเครื่อง" ได้ทันทีครับ`);
+      alert(`นำข้อมูลลงตารางเรียบร้อย ${count} ช่อง`);
     }
 
     function fillSampleData() {
@@ -498,7 +609,7 @@
           }
         }
       }
-      calculateGRR(false);
+      calculateGRR();
     }
 
     function clearData() {
@@ -560,7 +671,7 @@
       return Math.min(1, Math.max(0, 1 - ibeta));
     }
 
-    function calculateGRR(shouldSaveHistory = false) {
+    function calculateGRR() {
       const y = [];
       let sumAll = 0, count = 0;
       for (let p = 0; p < PARTS; p++) {
@@ -709,77 +820,11 @@
       };
 
       drawChart(pctSV_GRR, pctSV_Rep, pctSV_Reprod, pctSV_Part);
-
-      if (shouldSaveHistory) {
-        saveToHistory(lastReportData);
-      }
-    }
-
-    function saveToHistory(record) {
-      const list = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || "[]");
-      list.unshift(record);
-      localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(list.slice(0, 50)));
-      renderHistory();
-    }
-
-    function renderHistory() {
-      const list = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || "[]");
-      const tbody = document.getElementById("historyBody");
-      if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="9" style="color:var(--text-muted);">ยังไม่มีประวัติที่บันทึกไว้</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = list.map((item, idx) => {
-        const cls = item.statusCode === "PASS" ? "pass" : (item.statusCode === "MARGINAL" ? "warn" : "fail");
-        return `
-          <tr>
-            <td>${item.timestamp}</td>
-            <td>${item.customer}</td>
-            <td>${item.partNo}</td>
-            <td>${item.charName}</td>
-            <td><strong>${item.pctSV_GRR.toFixed(2)}%</strong></td>
-            <td>${item.pctTol_GRR !== null && item.pctTol_GRR !== undefined ? item.pctTol_GRR.toFixed(2) + "%" : "N/A"}</td>
-            <td>${item.ndc}</td>
-            <td class="${cls}"><strong>${item.statusCode}</strong></td>
-            <td><button class="btn-secondary" style="padding:4px 10px; font-size:12px;" onclick="loadHistoryItem(${idx})">เปิดดู</button></td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    function loadHistoryItem(idx) {
-      const list = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || "[]");
-      const item = list[idx];
-      if (!item) return;
-      document.getElementById("customer").value = item.customer || "FORD";
-      document.getElementById("partNo").value = item.partNo || "";
-      document.getElementById("charName").value = item.charName || "";
-      document.getElementById("gageId").value = item.gageId || "";
-      if (!Number.isNaN(item.usl)) document.getElementById("usl").value = item.usl;
-      if (!Number.isNaN(item.lsl)) document.getElementById("lsl").value = item.lsl;
-
-      if (item.rawMatrix) {
-        for (let p = 0; p < PARTS; p++) {
-          for (let a = 0; a < APPRAISERS; a++) {
-            for (let t = 0; t < TRIALS; t++) {
-              document.getElementById(`cell_${p}_${a}_${t}`).value = item.rawMatrix[p][a][t];
-            }
-          }
-        }
-      }
-      calculateGRR(false);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function clearHistory() {
-      if (!confirm("ต้องการลบประวัติการคำนวณทั้งหมดในเครื่องนี้ใช่ไหมครับ?")) return;
-      localStorage.removeItem(STORAGE_KEY_HISTORY);
-      renderHistory();
     }
 
     function exportCSV() {
       if (!lastReportData) {
-        alert("กรุณากดคำนวณผล GR&R ก่อนส่งออกไฟล์ CSV ครับ");
+        alert("กรุณากดคำนวณผล GR&R ก่อนส่งออกไฟล์ CSV");
         return;
       }
       const d = lastReportData;
@@ -849,8 +894,8 @@
 
     applySavedTheme();
     buildTable();
-    renderHistory();
     fillSampleData();
+    loadFromGoogleSheet();
   </script>
 </body>
 </html>
