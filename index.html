@@ -8,15 +8,13 @@
     :root {
       --bg-page: #0f172a; --bg-card: #1e293b; --bg-input: #0f172a; --bg-th: #0b1324;
       --text-main: #e2e8f0; --text-strong: #f8fafc; --text-muted: #94a3b8;
-      --accent: #38bdf8; --btn-primary: #0284c7; --btn-primary-hover: #0369a1;
-      --btn-cloud: #0f766e; --btn-cloud-hover: #115e59; --btn-sec: #334155; --btn-sec-hover: #475569;
+      --accent: #38bdf8; --btn-primary: #0284c7; --btn-cloud: #0f766e; --btn-sec: #334155;
       --border: #334155; --border-input: #475569; --pass: #4ade80; --warn: #facc15; --fail: #f87171;
     }
     body.light-mode {
       --bg-page: #eef3f8; --bg-card: #ffffff; --bg-input: #f8fafc; --bg-th: #e2e8f0;
       --text-main: #1e293b; --text-strong: #0f172a; --text-muted: #475569;
-      --accent: #0369a1; --btn-primary: #0284c7; --btn-primary-hover: #0369a1;
-      --btn-cloud: #0f766e; --btn-cloud-hover: #115e59; --btn-sec: #e2e8f0; --btn-sec-hover: #cbd5e1;
+      --accent: #0369a1; --btn-primary: #0284c7; --btn-cloud: #0f766e; --btn-sec: #e2e8f0;
       --border: #cbd5e1; --border-input: #94a3b8; --pass: #15803d; --warn: #b45309; --fail: #b91c1c;
     }
     * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, sans-serif; }
@@ -28,10 +26,7 @@
     .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
     .grid-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
     label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px; font-weight: 600; }
-    input, select, textarea {
-      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-input);
-      background: var(--bg-input); color: var(--text-strong); font-size: 13.5px;
-    }
+    input, select, textarea { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-input); background: var(--bg-input); color: var(--text-strong); font-size: 13.5px; }
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
     button { padding: 8px 13px; border: 1px solid transparent; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 13px; }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
@@ -80,7 +75,6 @@
 </head>
 <body>
   <div class="container">
-    <!-- หัวกระดาษมาตรฐาน PPAP / QOS (แสดงตอน Print/PDF) -->
     <div class="print-only" style="border:2px solid #0f172a; padding:12px; margin-bottom:14px; border-radius:6px;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <div>
@@ -100,7 +94,7 @@
         <div class="sub">AIAG MSA (Ford / Isuzu) — 10 Parts × 3 Appraisers × 3 Trials | Online Google Sheets</div>
       </div>
       <div class="btn-row" style="margin-top:0;">
-        <span id="userBadge" class="badge">👤 Guest (ดู/คำนวณ)</span>
+        <span id="userBadge" class="badge">🔒 ยังไม่เข้าสู่ระบบ</span>
         <button class="btn-primary" id="btnLoginOpen" onclick="openLoginModal()">เข้าสู่ระบบ</button>
         <button class="btn-secondary" id="btnLogout" style="display:none;" onclick="logoutUser()">ออกจากระบบ</button>
         <button class="btn-secondary" id="themeBtn" onclick="toggleTheme()">โหมดสว่าง</button>
@@ -112,11 +106,7 @@
       <div class="grid-top">
         <div>
           <label>ลูกค้า (Customer)</label>
-          <select id="customer">
-            <option value="FORD">FORD</option>
-            <option value="ISUZU">ISUZU</option>
-            <option value="OTHER">OTHER</option>
-          </select>
+          <select id="customer"><option value="FORD">FORD</option><option value="ISUZU">ISUZU</option><option value="OTHER">OTHER</option></select>
         </div>
         <div><label>Part No. / ชิ้นงาน</label><input id="partNo" type="text" value="FRAME-LH-001" /></div>
         <div><label>หัวข้อที่วัด (Characteristic)</label><input id="charName" type="text" value="Hole Position X (mm)" /></div>
@@ -126,9 +116,7 @@
       </div>
 
       <div class="btn-row no-print">
-        <select id="masterSelect" onchange="applyMasterData()" style="width:auto; min-width:220px;">
-          <option value="">-- เลือกข้อมูลพื้นฐาน (Master Data) --</option>
-        </select>
+        <select id="masterSelect" onchange="applyMasterData()" style="width:auto; min-width:220px;"><option value="">-- เลือกข้อมูลพื้นฐาน (Master Data) --</option></select>
         <button class="btn-primary" onclick="calculateGRR()">คำนวณ GR&amp;R</button>
         <button class="btn-cloud" id="btnSaveCloud" onclick="saveToGoogleSheet()">บันทึกขึ้น Google Sheets</button>
         <button class="btn-secondary" onclick="saveMasterData()">เพิ่ม Master</button>
@@ -137,6 +125,7 @@
         <button class="btn-secondary" onclick="exportCSV()">ส่งออก CSV</button>
         <button class="btn-secondary" onclick="fillSampleData()">ตัวอย่าง</button>
         <button class="btn-secondary" onclick="clearData()">ล้างตาราง</button>
+        <button class="btn-secondary" id="btnManageUsers" style="display:none;" onclick="openUserModal()">จัดการผู้ใช้ (Owner)</button>
         <button class="btn-danger" id="btnClearAll" style="display:none;" onclick="clearAllDatabase()">Clear All (Owner)</button>
         <span id="cloudStatus" style="font-size:12.5px; color:var(--accent); font-weight:600;"></span>
       </div>
@@ -147,10 +136,7 @@
       <div class="table-wrap">
         <table>
           <thead>
-            <tr>
-              <th rowspan="2">Part</th>
-              <th colspan="3">Appraiser A</th><th colspan="3">Appraiser B</th><th colspan="3">Appraiser C</th>
-            </tr>
+            <tr><th rowspan="2">Part</th><th colspan="3">Appraiser A</th><th colspan="3">Appraiser B</th><th colspan="3">Appraiser C</th></tr>
             <tr><th>T1</th><th>T2</th><th>T3</th><th>T1</th><th>T2</th><th>T3</th><th>T1</th><th>T2</th><th>T3</th></tr>
           </thead>
           <tbody id="inputBody"></tbody>
@@ -166,9 +152,7 @@
 
       <div class="table-wrap">
         <table>
-          <thead>
-            <tr><th>Source</th><th>DF</th><th>SS</th><th>MS</th><th>F-value</th><th>p-value</th><th>%Study Var (%SV)</th><th>%Tolerance</th></tr>
-          </thead>
+          <thead><tr><th>Source</th><th>DF</th><th>SS</th><th>MS</th><th>F-value</th><th>p-value</th><th>%Study Var (%SV)</th><th>%Tolerance</th></tr></thead>
           <tbody id="anovaBody"></tbody>
         </table>
       </div>
@@ -180,23 +164,10 @@
       </div>
       <canvas id="interChart" width="960" height="240"></canvas>
 
-      <!-- ช่องลงนาม PPAP / QOS -->
       <div class="sign-grid">
-        <div class="sign-box">
-          <strong>Prepared By</strong>
-          <div class="sign-line"></div>
-          <div id="signPrepared" class="sub">-</div>
-        </div>
-        <div class="sign-box">
-          <strong>Checked By</strong>
-          <div class="sign-line"></div>
-          <div class="sub">QA / STA Engineer</div>
-        </div>
-        <div class="sign-box">
-          <strong>Approved By</strong>
-          <div class="sign-line"></div>
-          <div id="signApproved" class="sub">Pending Approval</div>
-        </div>
+        <div class="sign-box"><strong>Prepared By</strong><div class="sign-line"></div><div id="signPrepared" class="sub">-</div></div>
+        <div class="sign-box"><strong>Checked By</strong><div class="sign-line"></div><div class="sub">QA / STA Engineer</div></div>
+        <div class="sign-box"><strong>Approved By</strong><div class="sign-line"></div><div id="signApproved" class="sub">Pending Approval</div></div>
       </div>
     </div>
 
@@ -207,22 +178,13 @@
       </div>
       <div class="btn-row" style="margin-top:10px;">
         <input id="searchHistory" type="text" placeholder="ค้นหา Part No. / หัวข้อ / Gage ID..." oninput="renderOnlineHistory()" style="max-width:260px;" />
-        <select id="filterCustomer" onchange="renderOnlineHistory()" style="width:auto;">
-          <option value="">ลูกค้าทั้งหมด</option><option value="FORD">FORD</option><option value="ISUZU">ISUZU</option><option value="OTHER">OTHER</option>
-        </select>
-        <select id="filterStatus" onchange="renderOnlineHistory()" style="width:auto;">
-          <option value="">สถานะผลทั้งหมด</option><option value="PASS">PASS</option><option value="MARGINAL">MARGINAL</option><option value="FAIL">FAIL</option>
-        </select>
+        <select id="filterCustomer" onchange="renderOnlineHistory()" style="width:auto;"><option value="">ลูกค้าทั้งหมด</option><option value="FORD">FORD</option><option value="ISUZU">ISUZU</option><option value="OTHER">OTHER</option></select>
+        <select id="filterStatus" onchange="renderOnlineHistory()" style="width:auto;"><option value="">สถานะผลทั้งหมด</option><option value="PASS">PASS</option><option value="MARGINAL">MARGINAL</option><option value="FAIL">FAIL</option></select>
       </div>
       <div class="table-wrap">
         <table>
-          <thead>
-            <tr>
-              <th>เวลาบันทึก</th><th>ลูกค้า</th><th>Part No.</th><th>หัวข้อที่วัด</th>
-              <th>%SV</th><th>%Tol</th><th>ndc</th><th>ผลลัพธ์</th><th>อนุมัติ</th><th>จัดการ</th>
-            </tr>
-          </thead>
-          <tbody id="historyBody"><tr><td colspan="10" style="color:var(--text-muted);">กำลังโหลด...</td></tr></tbody>
+          <thead><tr><th>เวลาบันทึก</th><th>ลูกค้า</th><th>Part No.</th><th>หัวข้อที่วัด</th><th>%SV</th><th>%Tol</th><th>ndc</th><th>ผลลัพธ์</th><th>อนุมัติ</th><th>จัดการ</th></tr></thead>
+          <tbody id="historyBody"><tr><td colspan="10" style="color:var(--text-muted);">กรุณาเข้าสู่ระบบเพื่อโหลดข้อมูลออนไลน์</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -232,10 +194,7 @@
   <div class="modal-backdrop" id="loginModal">
     <div class="modal-box">
       <strong style="font-size:16px; color:var(--accent);">เข้าสู่ระบบ (GR&amp;R Online)</strong>
-      <div style="margin-top:12px;">
-        <label>อีเมล (Email)</label>
-        <input id="loginEmail" type="email" placeholder="Kongka4414@gmail.com" />
-      </div>
+      <div style="margin-top:12px;"><label>อีเมล (Email)</label><input id="loginEmail" type="email" placeholder="Kongka4414@gmail.com" /></div>
       <div style="margin-top:10px;">
         <label>รหัสผ่าน (Password)</label>
         <div class="pwd-wrap">
@@ -247,6 +206,41 @@
       <div class="btn-row" style="justify-content:flex-end;">
         <button class="btn-secondary" onclick="closeLoginModal()">ยกเลิก</button>
         <button class="btn-primary" id="btnLoginSubmit" onclick="submitLogin()">เข้าสู่ระบบ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal User Management (OWNER Only) -->
+  <div class="modal-backdrop" id="userModal">
+    <div class="modal-box" style="max-width:660px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:16px; color:var(--accent);">จัดการผู้ใช้ระบบ (OWNER Only)</strong>
+        <button class="btn-secondary" style="padding:4px 10px;" onclick="closeUserModal()">ปิด</button>
+      </div>
+      <div class="grid-top" style="margin-top:12px;">
+        <div><label>อีเมล</label><input id="newUserEmail" type="email" placeholder="user@company.com" /></div>
+        <div><label>ชื่อผู้ใช้</label><input id="newUserName" type="text" placeholder="ชื่อ-นามสกุล" /></div>
+        <div>
+          <label>สิทธิ์ (Role)</label>
+          <select id="newUserRole"><option value="USER">USER (บันทึก/ดู)</option><option value="APPROVER">APPROVER (อนุมัติ/ลบ)</option></select>
+        </div>
+        <div>
+          <label>รหัสผ่าน</label>
+          <div class="pwd-wrap">
+            <input id="newUserPwd" type="password" placeholder="กำหนดรหัสผ่าน" />
+            <button type="button" class="pwd-toggle" onclick="togglePwd('newUserPwd', this)">👁️</button>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" id="btnAddUser" onclick="addNewUser()">+ เพิ่มผู้ใช้ใหม่</button>
+        <span id="userModalMsg" style="font-size:12.5px; color:var(--accent);"></span>
+      </div>
+      <div class="table-wrap" style="max-height:260px; overflow-y:auto; margin-top:10px;">
+        <table>
+          <thead><tr><th>อีเมล</th><th>ชื่อ</th><th>สิทธิ์</th><th>จัดการ</th></tr></thead>
+          <tbody id="userTableBody"><tr><td colspan="4">กำลังโหลด...</td></tr></tbody>
+        </table>
       </div>
     </div>
   </div>
@@ -282,83 +276,61 @@
     function loadSavedUser() {
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_USER));
-        if (saved && saved.token && saved.user) {
-          authToken = saved.token;
-          currentUser = saved.user;
-        }
+        if (saved && saved.token && saved.user) { authToken = saved.token; currentUser = saved.user; }
       } catch (e) { currentUser = null; authToken = null; }
       updateAuthUI();
     }
-
     function updateAuthUI() {
-      const badge = document.getElementById("userBadge");
-      const btnIn = document.getElementById("btnLoginOpen");
-      const btnOut = document.getElementById("btnLogout");
-      const btnClear = document.getElementById("btnClearAll");
+      const badge = document.getElementById("userBadge"), btnIn = document.getElementById("btnLoginOpen");
+      const btnOut = document.getElementById("btnLogout"), btnClear = document.getElementById("btnClearAll"), btnUsers = document.getElementById("btnManageUsers");
       if (currentUser && authToken) {
         badge.textContent = `👤 ${currentUser.name} [${currentUser.role}]`;
         btnIn.style.display = "none"; btnOut.style.display = "inline-block";
-        btnClear.style.display = currentUser.role === "OWNER" ? "inline-block" : "none";
+        const isOwner = currentUser.role === "OWNER";
+        btnClear.style.display = isOwner ? "inline-block" : "none";
+        btnUsers.style.display = isOwner ? "inline-block" : "none";
       } else {
         badge.textContent = "🔒 ยังไม่เข้าสู่ระบบ";
-        btnIn.style.display = "inline-block"; btnOut.style.display = "none"; btnClear.style.display = "none";
+        btnIn.style.display = "inline-block"; btnOut.style.display = "none";
+        btnClear.style.display = "none"; btnUsers.style.display = "none";
       }
       renderOnlineHistory();
     }
-
     function openLoginModal() { document.getElementById("loginMsg").textContent = ""; document.getElementById("loginModal").classList.add("open"); }
     function closeLoginModal() { document.getElementById("loginModal").classList.remove("open"); }
-
     async function logoutUser(silent = false) {
       if (authToken && !silent) {
-        fetch(GAS_WEB_APP_URL, {
-          method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "logout", token: authToken })
-        }).catch(() => {});
+        fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "logout", token: authToken }) }).catch(() => {});
       }
       localStorage.removeItem(STORAGE_KEY_USER);
       currentUser = null; authToken = null; onlineLogs = []; masterList = [];
-      renderMasterDropdown();
-      updateAuthUI();
-      setCloudStatus("🔒 ออกจากระบบแล้ว");
+      renderMasterDropdown(); updateAuthUI(); setCloudStatus("🔒 ออกจากระบบแล้ว");
     }
-
     function handleAuthError(data) {
       if (data && data.status === "unauthorized") {
-        logoutUser(true);
-        openLoginModal();
+        logoutUser(true); openLoginModal();
         document.getElementById("loginMsg").textContent = "⚠️ " + (data.message || "กรุณาเข้าสู่ระบบใหม่");
         return true;
       }
       return false;
     }
-
     async function submitLogin() {
-      const email = document.getElementById("loginEmail").value.trim();
-      const password = document.getElementById("loginPassword").value;
-      const msg = document.getElementById("loginMsg");
+      const email = document.getElementById("loginEmail").value.trim(), password = document.getElementById("loginPassword").value, msg = document.getElementById("loginMsg");
       if (!email || !password) { msg.textContent = "กรุณากรอกอีเมลและรหัสผ่าน"; return; }
-      const btn = document.getElementById("btnLoginSubmit");
-      btn.disabled = true; msg.textContent = "⏳ กำลังตรวจสอบ...";
+      const btn = document.getElementById("btnLoginSubmit"); btn.disabled = true; msg.textContent = "⏳ กำลังตรวจสอบ...";
       try {
-        const res = await fetch(GAS_WEB_APP_URL, {
-          method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "login", email, password })
-        });
+        const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "login", email, password }) });
         const data = await res.json();
         if (data.status !== "success") throw new Error(data.message);
-        authToken = data.token;
-        currentUser = data.user;
+        authToken = data.token; currentUser = data.user;
         localStorage.setItem(STORAGE_KEY_USER, JSON.stringify({ token: authToken, user: currentUser }));
         document.getElementById("loginPassword").value = "";
-        closeLoginModal();
-        updateAuthUI();
-        await loadFromGoogleSheet();
+        closeLoginModal(); updateAuthUI(); await loadFromGoogleSheet();
       } catch (err) { msg.textContent = "❌ " + err.message; }
       finally { btn.disabled = false; }
     }
 
-    // --- Google Sheets API (Token Protected) ---
+    // --- API ---
     async function loadFromGoogleSheet() {
       if (!authToken) {
         setCloudStatus("🔒 กรุณาเข้าสู่ระบบเพื่อดูข้อมูลออนไลน์");
@@ -371,16 +343,11 @@
         const data = await res.json();
         if (handleAuthError(data)) return;
         if (data.status !== "success") throw new Error(data.message);
-        onlineLogs = data.logs || [];
-        masterList = data.masters || [];
-        renderMasterDropdown();
-        renderOnlineHistory();
+        onlineLogs = data.logs || []; masterList = data.masters || [];
+        renderMasterDropdown(); renderOnlineHistory();
         setCloudStatus(`✅ ซิงก์แล้ว (${onlineLogs.length} รายการ)`);
-      } catch (err) {
-        setCloudStatus("❌ โหลดไม่สำเร็จ: " + err.message);
-      }
+      } catch (err) { setCloudStatus("❌ โหลดไม่สำเร็จ: " + err.message); }
     }
-
     function renderMasterDropdown() {
       document.getElementById("masterSelect").innerHTML = `<option value="">-- เลือกข้อมูลพื้นฐาน (Master Data) --</option>` +
         masterList.map((m, i) => `<option value="${i}">${m.Customer} | ${m.Part_No} - ${m.Characteristic}</option>`).join("");
@@ -396,312 +363,197 @@
       document.getElementById("lsl").value = m.LSL ?? "";
       document.getElementById("usl").value = m.USL ?? "";
     }
-
     async function saveToGoogleSheet() {
       if (!authToken) { openLoginModal(); return; }
-      if (!lastReportData) { alert("กรุณากดคำนวณ GR&R ก่อนบันทึก"); return; }
-      const btn = document.getElementById("btnSaveCloud");
-      btn.disabled = true; setCloudStatus("⏳ กำลังบันทึก...");
+      if (!lastReportData) return alert("กรุณากดคำนวณ GR&R ก่อนบันทึก");
+      const btn = document.getElementById("btnSaveCloud"); btn.disabled = true; setCloudStatus("⏳ กำลังบันทึก...");
       try {
-        const payload = {
-          ...lastReportData,
-          token: authToken,
-          pctSV_GRR: Number(lastReportData.pctSV_GRR.toFixed(2)),
-          pctTol_GRR: lastReportData.pctTol_GRR !== null ? Number(lastReportData.pctTol_GRR.toFixed(2)) : ""
-        };
-        const res = await fetch(GAS_WEB_APP_URL, {
-          method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
+        const payload = { ...lastReportData, token: authToken, pctSV_GRR: Number(lastReportData.pctSV_GRR.toFixed(2)), pctTol_GRR: lastReportData.pctTol_GRR !== null ? Number(lastReportData.pctTol_GRR.toFixed(2)) : "" };
+        const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
         const data = await res.json();
         if (handleAuthError(data)) return;
         if (data.status !== "success") throw new Error(data.message);
-        setCloudStatus(`✅ บันทึกสำเร็จ (${data.studyId})`);
-        await loadFromGoogleSheet();
+        setCloudStatus(`✅ บันทึกสำเร็จ (${data.studyId})`); await loadFromGoogleSheet();
       } catch (err) { setCloudStatus("❌ บันทึกไม่สำเร็จ: " + err.message); }
       finally { btn.disabled = false; }
     }
-
     async function saveMasterData() {
       if (!authToken) { openLoginModal(); return; }
-      const payload = {
-        action: "save_master", token: authToken, customer: document.getElementById("customer").value,
-        partNo: document.getElementById("partNo").value.trim(), partName: "",
-        charName: document.getElementById("charName").value.trim(), gageId: document.getElementById("gageId").value.trim(),
-        lsl: document.getElementById("lsl").value, usl: document.getElementById("usl").value
-      };
-      if (!payload.partNo) { alert("กรุณากรอก Part No. ก่อน"); return; }
+      const payload = { action: "save_master", token: authToken, customer: document.getElementById("customer").value, partNo: document.getElementById("partNo").value.trim(), partName: "", charName: document.getElementById("charName").value.trim(), gageId: document.getElementById("gageId").value.trim(), lsl: document.getElementById("lsl").value, usl: document.getElementById("usl").value };
+      if (!payload.partNo) return alert("กรุณากรอก Part No. ก่อน");
       setCloudStatus("⏳ กำลังบันทึก Master...");
       try {
         const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
         const data = await res.json();
         if (handleAuthError(data)) return;
         if (data.status !== "success") throw new Error(data.message);
-        setCloudStatus(`✅ เพิ่ม Master สำเร็จ`);
-        await loadFromGoogleSheet();
+        setCloudStatus("✅ เพิ่ม Master สำเร็จ"); await loadFromGoogleSheet();
       } catch (err) { setCloudStatus("❌ " + err.message); }
     }
-
     async function deleteMasterData() {
-      if (!authToken || !["OWNER", "APPROVER"].includes(currentUser?.role)) { alert("เฉพาะ OWNER หรือ APPROVER เท่านั้น"); return; }
+      if (!authToken || !["OWNER", "APPROVER"].includes(currentUser?.role)) return alert("เฉพาะ OWNER หรือ APPROVER เท่านั้น");
       const idx = document.getElementById("masterSelect").value;
-      if (idx === "") { alert("กรุณาเลือก Master Data ที่จะลบ"); return; }
+      if (idx === "") return alert("กรุณาเลือก Master Data ที่จะลบ");
       const m = masterList[idx];
       if (!confirm(`ลบ Master: ${m.Part_No}?`)) return;
       setCloudStatus("⏳ กำลังลบ Master...");
       try {
-        const res = await fetch(GAS_WEB_APP_URL, {
-          method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "delete_master", token: authToken, masterId: m.Master_ID })
-        });
+        const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "delete_master", token: authToken, masterId: m.Master_ID }) });
         const data = await res.json();
         if (handleAuthError(data)) return;
         if (data.status !== "success") throw new Error(data.message);
-        setCloudStatus("✅ ลบ Master สำเร็จ");
-        await loadFromGoogleSheet();
+        setCloudStatus("✅ ลบ Master สำเร็จ"); await loadFromGoogleSheet();
       } catch (err) { setCloudStatus("❌ " + err.message); }
     }
-
     async function approveOnlineLog(studyId) {
-      if (!authToken || !["OWNER", "APPROVER"].includes(currentUser?.role)) { alert("ไม่มีสิทธิ์อนุมัติ"); return; }
+      if (!authToken || !["OWNER", "APPROVER"].includes(currentUser?.role)) return alert("ไม่มีสิทธิ์อนุมัติ");
       if (!confirm(`ยืนยันอนุมัติ (APPROVE) รายการ ${studyId}?`)) return;
       setCloudStatus("⏳ กำลังอนุมัติ...");
       try {
-        const res = await fetch(GAS_WEB_APP_URL, {
-          method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "approve_log", token: authToken, studyId, approvalStatus: "APPROVED" })
-        });
+        const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "approve_log", token: authToken, studyId, approvalStatus: "APPROVED" }) });
         const data = await res.json();
         if (handleAuthError(data)) return;
         if (data.status !== "success") throw new Error(data.message);
-        setCloudStatus(`✅ อนุมัติ ${studyId} แล้ว`);
-        await loadFromGoogleSheet();
+        setCloudStatus(`✅ อนุมัติ ${studyId} แล้ว`); await loadFromGoogleSheet();
       } catch (err) { setCloudStatus("❌ " + err.message); }
     }
-
     async function deleteOnlineLog(studyId) {
-      if (!authToken || !["OWNER", "APPROVER"].includes(currentUser?.role)) { alert("เฉพาะ OWNER หรือ APPROVER เท่านั้น"); return; }
+      if (!authToken || !["OWNER", "APPROVER"].includes(currentUser?.role)) return alert("เฉพาะ OWNER หรือ APPROVER เท่านั้น");
       if (!confirm(`ยืนยันลบรายการ ${studyId}?`)) return;
       setCloudStatus("⏳ กำลังลบ...");
       try {
-        const res = await fetch(GAS_WEB_APP_URL, {
-          method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "delete_log", token: authToken, studyId })
-        });
+        const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "delete_log", token: authToken, studyId }) });
         const data = await res.json();
         if (handleAuthError(data)) return;
         if (data.status !== "success") throw new Error(data.message);
-        setCloudStatus(`✅ ลบ ${studyId} สำเร็จ`);
-        await loadFromGoogleSheet();
+        setCloudStatus(`✅ ลบ ${studyId} สำเร็จ`); await loadFromGoogleSheet();
       } catch (err) { setCloudStatus("❌ " + err.message); }
     }
-
     async function clearAllDatabase() {
       if (!authToken || currentUser?.role !== "OWNER") return;
       const pwd = prompt("⚠️ ยืนยันล้างข้อมูล Studies_Log ทั้งหมด?\nระบบจะส่งไฟล์ Backup ไปที่อีเมล Master Owner ก่อนลบ\n\nกรุณากรอกรหัสผ่าน OWNER เพื่อยืนยัน:");
       if (!pwd) return;
       setCloudStatus("⏳ กำลังส่ง Backup และล้างข้อมูล...");
       try {
-        const res = await fetch(GAS_WEB_APP_URL, {
-          method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "clear_all", token: authToken, password: pwd })
-        });
+        const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "clear_all", token: authToken, password: pwd }) });
         const data = await res.json();
         if (handleAuthError(data)) return;
         if (data.status !== "success") throw new Error(data.message);
-        alert("✅ " + data.message);
-        await loadFromGoogleSheet();
+        alert("✅ " + data.message); await loadFromGoogleSheet();
       } catch (err) { alert("❌ " + err.message); setCloudStatus("❌ " + err.message); }
     }
 
-    // --- Google Sheets API ---
-    async function loadFromGoogleSheet() {
-      setCloudStatus("⏳ กำลังโหลดข้อมูลออนไลน์...");
+    // --- User Management (OWNER Only) ---
+    function openUserModal() {
+      if (!authToken || currentUser?.role !== "OWNER") return;
+      document.getElementById("userModalMsg").textContent = "";
+      document.getElementById("userModal").classList.add("open");
+      loadUsersList();
+    }
+    function closeUserModal() { document.getElementById("userModal").classList.remove("open"); }
+    async function loadUsersList() {
+      const tbody = document.getElementById("userTableBody");
+      tbody.innerHTML = `<tr><td colspan="4">⏳ กำลังโหลดรายชื่อ...</td></tr>`;
       try {
-        const res = await fetch(GAS_WEB_APP_URL);
+        const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "get_users", token: authToken }) });
         const data = await res.json();
+        if (handleAuthError(data)) return;
         if (data.status !== "success") throw new Error(data.message);
-        onlineLogs = data.logs || [];
-        masterList = data.masters || [];
-        renderMasterDropdown();
-        renderOnlineHistory();
-        setCloudStatus(`✅ ซิงก์แล้ว (${onlineLogs.length} รายการ)`);
-      } catch (err) {
-        setCloudStatus("❌ โหลดไม่สำเร็จ: " + err.message);
-      }
+        tbody.innerHTML = data.users.map(u => {
+          const em = String(u.email).replace(/'/g, "\\'");
+          return `<tr><td>${u.email}</td><td>${u.name}</td><td><strong>${u.role}</strong></td><td style="white-space:nowrap;">
+            <button class="btn-secondary" style="padding:3px 7px; font-size:11.5px;" onclick="changeUserPassword('${em}')">เปลี่ยนรหัส</button>
+            ${u.role !== "OWNER" ? `<button class="btn-secondary" style="padding:3px 7px; font-size:11.5px; color:var(--fail);" onclick="deleteUserByEmail('${em}')">ลบ</button>` : ""}
+          </td></tr>`;
+        }).join("");
+      } catch (err) { tbody.innerHTML = `<tr><td colspan="4" style="color:var(--fail);">${err.message}</td></tr>`; }
     }
-
-    function renderMasterDropdown() {
-      document.getElementById("masterSelect").innerHTML = `<option value="">-- เลือกข้อมูลพื้นฐาน (Master Data) --</option>` +
-        masterList.map((m, i) => `<option value="${i}">${m.Customer} | ${m.Part_No} - ${m.Characteristic}</option>`).join("");
-    }
-    function applyMasterData() {
-      const idx = document.getElementById("masterSelect").value;
-      if (idx === "") return;
-      const m = masterList[idx];
-      document.getElementById("customer").value = m.Customer || "FORD";
-      document.getElementById("partNo").value = m.Part_No || "";
-      document.getElementById("charName").value = m.Characteristic || "";
-      document.getElementById("gageId").value = m.Gage_ID || "";
-      document.getElementById("lsl").value = m.LSL ?? "";
-      document.getElementById("usl").value = m.USL ?? "";
-    }
-
-    async function saveToGoogleSheet() {
-      if (!lastReportData) { alert("กรุณากดคำนวณ GR&R ก่อนบันทึก"); return; }
-      const btn = document.getElementById("btnSaveCloud");
-      btn.disabled = true; setCloudStatus("⏳ กำลังบันทึก...");
+    async function addNewUser() {
+      const email = document.getElementById("newUserEmail").value.trim(), name = document.getElementById("newUserName").value.trim();
+      const role = document.getElementById("newUserRole").value, password = document.getElementById("newUserPwd").value, msg = document.getElementById("userModalMsg");
+      if (!email || !password) { msg.textContent = "กรุณากรอกอีเมลและรหัสผ่าน"; return; }
+      const btn = document.getElementById("btnAddUser"); btn.disabled = true; msg.textContent = "⏳ กำลังบันทึก...";
       try {
-        const payload = {
-          ...lastReportData,
-          pctSV_GRR: Number(lastReportData.pctSV_GRR.toFixed(2)),
-          pctTol_GRR: lastReportData.pctTol_GRR !== null ? Number(lastReportData.pctTol_GRR.toFixed(2)) : "",
-          userName: currentUser ? currentUser.name : "Guest"
-        };
-        const res = await fetch(GAS_WEB_APP_URL, {
-          method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
+        const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "add_user", token: authToken, email, name, role, password }) });
         const data = await res.json();
+        if (handleAuthError(data)) return;
         if (data.status !== "success") throw new Error(data.message);
-        setCloudStatus(`✅ บันทึกสำเร็จ (${data.studyId})`);
-        await loadFromGoogleSheet();
-      } catch (err) { setCloudStatus("❌ บันทึกไม่สำเร็จ: " + err.message); }
+        document.getElementById("newUserEmail").value = ""; document.getElementById("newUserName").value = ""; document.getElementById("newUserPwd").value = "";
+        msg.textContent = "✅ เพิ่มผู้ใช้สำเร็จ"; await loadUsersList();
+      } catch (err) { msg.textContent = "❌ " + err.message; }
       finally { btn.disabled = false; }
     }
-
-    async function saveMasterData() {
-      const payload = {
-        action: "save_master", customer: document.getElementById("customer").value,
-        partNo: document.getElementById("partNo").value.trim(), partName: "",
-        charName: document.getElementById("charName").value.trim(), gageId: document.getElementById("gageId").value.trim(),
-        lsl: document.getElementById("lsl").value, usl: document.getElementById("usl").value
-      };
-      if (!payload.partNo) { alert("กรุณากรอก Part No. ก่อน"); return; }
-      setCloudStatus("⏳ กำลังบันทึก Master...");
+    async function changeUserPassword(targetEmail) {
+      const newPassword = prompt(`กรอกรหัสผ่านใหม่สำหรับ ${targetEmail} (เข้ารหัส SHA-256 อัตโนมัติ):`);
+      if (!newPassword) return;
+      const msg = document.getElementById("userModalMsg"); msg.textContent = "⏳ กำลังเปลี่ยนรหัสผ่าน...";
       try {
-        const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+        const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "change_password", token: authToken, targetEmail, newPassword }) });
         const data = await res.json();
+        if (handleAuthError(data)) return;
         if (data.status !== "success") throw new Error(data.message);
-        setCloudStatus(`✅ เพิ่ม Master สำเร็จ`);
-        await loadFromGoogleSheet();
-      } catch (err) { setCloudStatus("❌ " + err.message); }
+        msg.textContent = `✅ เปลี่ยนรหัสผ่านของ ${targetEmail} สำเร็จ`;
+      } catch (err) { msg.textContent = "❌ " + err.message; }
+    }
+    async function deleteUserByEmail(targetEmail) {
+      if (!confirm(`ยืนยันการลบผู้ใช้ ${targetEmail}?`)) return;
+      const msg = document.getElementById("userModalMsg"); msg.textContent = "⏳ กำลังลบผู้ใช้...";
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "delete_user", token: authToken, targetEmail }) });
+        const data = await res.json();
+        if (handleAuthError(data)) return;
+        if (data.status !== "success") throw new Error(data.message);
+        msg.textContent = `✅ ลบ ${targetEmail} สำเร็จ`; await loadUsersList();
+      } catch (err) { msg.textContent = "❌ " + err.message; }
     }
 
-    async function deleteMasterData() {
-      if (!currentUser || !["OWNER", "APPROVER"].includes(currentUser.role)) { alert("กรุณาเข้าสู่ระบบด้วยสิทธิ์ OWNER หรือ APPROVER"); return; }
-      const idx = document.getElementById("masterSelect").value;
-      if (idx === "") { alert("กรุณาเลือก Master Data ที่จะลบ"); return; }
-      const m = masterList[idx];
-      if (!confirm(`ลบ Master: ${m.Part_No}?`)) return;
-      setCloudStatus("⏳ กำลังลบ Master...");
-      try {
-        const res = await fetch(GAS_WEB_APP_URL, {
-          method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "delete_master", masterId: m.Master_ID, userRole: currentUser.role })
-        });
-        const data = await res.json();
-        if (data.status !== "success") throw new Error(data.message);
-        setCloudStatus("✅ ลบ Master สำเร็จ");
-        await loadFromGoogleSheet();
-      } catch (err) { setCloudStatus("❌ " + err.message); }
-    }
-
-    async function approveOnlineLog(studyId) {
-      if (!currentUser || !["OWNER", "APPROVER"].includes(currentUser.role)) { alert("ไม่มีสิทธิ์อนุมัติ"); return; }
-      if (!confirm(`ยืนยันอนุมัติ (APPROVE) รายการ ${studyId}?`)) return;
-      setCloudStatus("⏳ กำลังอนุมัติ...");
-      try {
-        const res = await fetch(GAS_WEB_APP_URL, {
-          method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "approve_log", studyId, approvalStatus: "APPROVED", userRole: currentUser.role, userName: currentUser.name, userEmail: currentUser.email })
-        });
-        const data = await res.json();
-        if (data.status !== "success") throw new Error(data.message);
-        setCloudStatus(`✅ อนุมัติ ${studyId} แล้ว`);
-        await loadFromGoogleSheet();
-      } catch (err) { setCloudStatus("❌ " + err.message); }
-    }
-
-    async function deleteOnlineLog(studyId) {
-      if (!currentUser || !["OWNER", "APPROVER"].includes(currentUser.role)) { alert("เฉพาะ OWNER หรือ APPROVER เท่านั้นที่ลบได้"); return; }
-      if (!confirm(`ยืนยันลบรายการ ${studyId}?`)) return;
-      setCloudStatus("⏳ กำลังลบ...");
-      try {
-        const res = await fetch(GAS_WEB_APP_URL, {
-          method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "delete_log", studyId, userRole: currentUser.role })
-        });
-        const data = await res.json();
-        if (data.status !== "success") throw new Error(data.message);
-        setCloudStatus(`✅ ลบ ${studyId} สำเร็จ`);
-        await loadFromGoogleSheet();
-      } catch (err) { setCloudStatus("❌ " + err.message); }
-    }
-
+    // --- History ---
     function renderOnlineHistory() {
       const tbody = document.getElementById("historyBody");
       const q = (document.getElementById("searchHistory")?.value || "").trim().toLowerCase();
-      const fCust = document.getElementById("filterCustomer")?.value || "";
-      const fStat = document.getElementById("filterStatus")?.value || "";
+      const fCust = document.getElementById("filterCustomer")?.value || "", fStat = document.getElementById("filterStatus")?.value || "";
       const canManage = currentUser && ["OWNER", "APPROVER"].includes(currentUser.role);
-
       const filtered = onlineLogs.filter(item => {
         const matchQ = !q || String(item.Part_No || "").toLowerCase().includes(q) || String(item.Characteristic || "").toLowerCase().includes(q) || String(item.Gage_ID || "").toLowerCase().includes(q);
         return matchQ && (!fCust || item.Customer === fCust) && (!fStat || item.Status === fStat);
       });
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="10" style="color:var(--text-muted);">ไม่พบรายการที่ตรงเงื่อนไข</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" style="color:var(--text-muted);">${authToken ? "ไม่พบรายการที่ตรงเงื่อนไข" : "กรุณาเข้าสู่ระบบเพื่อโหลดข้อมูลออนไลน์"}</td></tr>`;
         return;
       }
       tbody.innerHTML = filtered.map(item => {
         const cls = item.Status === "PASS" ? "pass" : (item.Status === "MARGINAL" ? "warn" : "fail");
-        const appStat = item.Approval_Status || "PENDING";
-        const appCls = appStat === "APPROVED" ? "pass" : "warn";
-        const sv = Number(item.Pct_GRR_SV);
-        const tol = item.Pct_GRR_Tol !== "" && item.Pct_GRR_Tol != null ? Number(item.Pct_GRR_Tol).toFixed(2) + "%" : "N/A";
+        const appStat = item.Approval_Status || "PENDING", appCls = appStat === "APPROVED" ? "pass" : "warn";
+        const sv = Number(item.Pct_GRR_SV), tol = item.Pct_GRR_Tol !== "" && item.Pct_GRR_Tol != null ? Number(item.Pct_GRR_Tol).toFixed(2) + "%" : "N/A";
         const sid = String(item.Study_ID || "").replace(/'/g, "\\'");
-        return `
-          <tr>
-            <td>${item.Timestamp || "-"}</td><td>${item.Customer || "-"}</td><td>${item.Part_No || "-"}</td><td>${item.Characteristic || "-"}</td>
-            <td><strong>${!Number.isNaN(sv) ? sv.toFixed(2) + "%" : "-"}</strong></td><td>${tol}</td><td>${item.ndc ?? "-"}</td>
-            <td class="${cls}"><strong>${item.Status || "-"}</strong></td>
-            <td class="${appCls}"><strong>${appStat}</strong></td>
-            <td style="white-space:nowrap;">
-              <button class="btn-secondary" style="padding:3px 7px; font-size:11.5px;" onclick="loadOnlineItem('${sid}')">เปิดดู</button>
-              ${canManage && appStat !== "APPROVED" ? `<button class="btn-cloud" style="padding:3px 7px; font-size:11.5px;" onclick="approveOnlineLog('${sid}')">อนุมัติ</button>` : ""}
-              ${canManage ? `<button class="btn-secondary" style="padding:3px 7px; font-size:11.5px; color:var(--fail);" onclick="deleteOnlineLog('${sid}')">ลบ</button>` : ""}
-            </td>
-          </tr>`;
+        return `<tr>
+          <td>${item.Timestamp || "-"}</td><td>${item.Customer || "-"}</td><td>${item.Part_No || "-"}</td><td>${item.Characteristic || "-"}</td>
+          <td><strong>${!Number.isNaN(sv) ? sv.toFixed(2) + "%" : "-"}</strong></td><td>${tol}</td><td>${item.ndc ?? "-"}</td>
+          <td class="${cls}"><strong>${item.Status || "-"}</strong></td><td class="${appCls}"><strong>${appStat}</strong></td>
+          <td style="white-space:nowrap;">
+            <button class="btn-secondary" style="padding:3px 7px; font-size:11.5px;" onclick="loadOnlineItem('${sid}')">เปิดดู</button>
+            ${canManage && appStat !== "APPROVED" ? `<button class="btn-cloud" style="padding:3px 7px; font-size:11.5px;" onclick="approveOnlineLog('${sid}')">อนุมัติ</button>` : ""}
+            ${canManage ? `<button class="btn-secondary" style="padding:3px 7px; font-size:11.5px; color:var(--fail);" onclick="deleteOnlineLog('${sid}')">ลบ</button>` : ""}
+          </td></tr>`;
       }).join("");
     }
-
     function loadOnlineItem(studyId) {
       const item = onlineLogs.find(x => String(x.Study_ID) === String(studyId));
       if (!item) return;
-      document.getElementById("customer").value = item.Customer || "FORD";
-      document.getElementById("partNo").value = item.Part_No || "";
-      document.getElementById("charName").value = item.Characteristic || "";
-      document.getElementById("gageId").value = item.Gage_ID || "";
-      document.getElementById("lsl").value = item.LSL ?? "";
-      document.getElementById("usl").value = item.USL ?? "";
+      document.getElementById("customer").value = item.Customer || "FORD"; document.getElementById("partNo").value = item.Part_No || "";
+      document.getElementById("charName").value = item.Characteristic || ""; document.getElementById("gageId").value = item.Gage_ID || "";
+      document.getElementById("lsl").value = item.LSL ?? ""; document.getElementById("usl").value = item.USL ?? "";
       document.getElementById("printDocId").textContent = item.Study_ID || "-";
       document.getElementById("signPrepared").textContent = item.Prepared_By || "-";
       document.getElementById("signApproved").textContent = item.Approved_By && item.Approved_By !== "-" ? `${item.Approved_By} (${item.Approval_Status})` : "Pending Approval";
       try {
         const raw = typeof item.Raw_Data_JSON === "string" ? JSON.parse(item.Raw_Data_JSON) : item.Raw_Data_JSON;
-        if (Array.isArray(raw)) {
-          for (let p = 0; p < PARTS; p++)
-            for (let a = 0; a < APPRAISERS; a++)
-              for (let t = 0; t < TRIALS; t++)
-                document.getElementById(`cell_${p}_${a}_${t}`).value = raw[p]?.[a]?.[t] ?? "";
-        }
+        if (Array.isArray(raw)) for (let p = 0; p < PARTS; p++) for (let a = 0; a < APPRAISERS; a++) for (let t = 0; t < TRIALS; t++) document.getElementById(`cell_${p}_${a}_${t}`).value = raw[p]?.[a]?.[t] ?? "";
       } catch (e) {}
-      calculateGRR();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      calculateGRR(); window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    // --- Theme, Table & Excel Paste ---
+    // --- Theme, Table & Excel ---
     function applySavedTheme() {
       const isLight = localStorage.getItem(STORAGE_KEY_THEME) === "light";
       document.body.classList.toggle("light-mode", isLight);
@@ -711,35 +563,26 @@
       const isLight = document.body.classList.toggle("light-mode");
       localStorage.setItem(STORAGE_KEY_THEME, isLight ? "light" : "dark");
       document.getElementById("themeBtn").textContent = isLight ? "โหมดมืด" : "โหมดสว่าง";
-      if (lastReportData) {
-        drawChart(lastReportData.pctSV_GRR, lastReportData.pctSV_Rep, lastReportData.pctSV_Reprod, lastReportData.pctSV_Part);
-        drawMSACharts(lastReportData.rawMatrix);
-      }
+      if (lastReportData) { drawChart(lastReportData.pctSV_GRR, lastReportData.pctSV_Rep, lastReportData.pctSV_Reprod, lastReportData.pctSV_Part); drawMSACharts(lastReportData.rawMatrix); }
     }
     function buildTable() {
       let html = "";
       for (let p = 0; p < PARTS; p++) {
         html += `<tr><td><strong>#${p + 1}</strong></td>`;
-        for (let a = 0; a < APPRAISERS; a++)
-          for (let t = 0; t < TRIALS; t++)
-            html += `<td><input type="number" step="any" id="cell_${p}_${a}_${t}" onpaste="handleCellPaste(event, ${p}, ${a * TRIALS + t})" /></td>`;
+        for (let a = 0; a < APPRAISERS; a++) for (let t = 0; t < TRIALS; t++) html += `<td><input type="number" step="any" id="cell_${p}_${a}_${t}" onpaste="handleCellPaste(event, ${p}, ${a * TRIALS + t})" /></td>`;
         html += "</tr>";
       }
       document.getElementById("inputBody").innerHTML = html;
     }
     function parseMatrixText(text) {
-      return text.trim().split(/\r?\n/).map(r => r.trim()).filter(Boolean)
-        .map(l => l.split(/\t|,|\s{2,}/).map(v => parseFloat(v.trim())).filter(v => !Number.isNaN(v)));
+      return text.trim().split(/\r?\n/).map(r => r.trim()).filter(Boolean).map(l => l.split(/\t|,|\s{2,}/).map(v => parseFloat(v.trim())).filter(v => !Number.isNaN(v)));
     }
     function applyMatrixToTable(matrix, startP = 0, startCol = 0) {
-      let n = 0;
       for (let r = 0; r < matrix.length && startP + r < PARTS; r++)
         for (let c = 0; c < matrix[r].length && startCol + c < APPRAISERS * TRIALS; c++) {
           const col = startCol + c;
           document.getElementById(`cell_${startP + r}_${Math.floor(col / TRIALS)}_${col % TRIALS}`).value = matrix[r][c];
-          n++;
         }
-      return n;
     }
     function handleCellPaste(e, startP, startCol) {
       const m = parseMatrixText((e.clipboardData || window.clipboardData).getData("text"));
@@ -754,10 +597,7 @@
     }
     function fillSampleData() {
       const off = [-0.35, -0.25, -0.15, -0.08, -0.02, 0.03, 0.09, 0.16, 0.26, 0.36], bias = [-0.01, 0.005, 0.01];
-      for (let p = 0; p < PARTS; p++)
-        for (let a = 0; a < APPRAISERS; a++)
-          for (let t = 0; t < TRIALS; t++)
-            document.getElementById(`cell_${p}_${a}_${t}`).value = (10 + off[p] + bias[a] + Math.sin(p * 7 + a * 3 + t * 5) * 0.012).toFixed(3);
+      for (let p = 0; p < PARTS; p++) for (let a = 0; a < APPRAISERS; a++) for (let t = 0; t < TRIALS; t++) document.getElementById(`cell_${p}_${a}_${t}`).value = (10 + off[p] + bias[a] + Math.sin(p * 7 + a * 3 + t * 5) * 0.012).toFixed(3);
       calculateGRR();
     }
     function clearData() {
@@ -765,7 +605,7 @@
       document.getElementById("resultCard").style.display = "none"; lastReportData = null;
     }
 
-    // --- ANOVA Calculation ---
+    // --- ANOVA ---
     function betacf(a, b, x) {
       let qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap;
       if (Math.abs(d) < 1e-30) d = 1e-30; d = 1 / d; let h = d;
@@ -791,7 +631,6 @@
       const ib = x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b;
       return Math.min(1, Math.max(0, 1 - ib));
     }
-
     function calculateGRR() {
       const y = []; let sumAll = 0, count = 0;
       for (let p = 0; p < PARTS; p++) {
