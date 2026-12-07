@@ -1,0 +1,188 @@
+// ==========================================
+// msa-addons.js — ส่วนเสริม: กราฟ Kappa 2 ตัว + ปุ่มตีกลับ (Reject) + Export CSV
+// ==========================================
+(function () {
+  // 1) เพิ่มปุ่ม Export CSV ที่แถบเครื่องมือ
+  const clearBtn = document.querySelector('button[onclick="clearCurrentTable()"]');
+  if (clearBtn) {
+    const csvBtn = document.createElement("button");
+    csvBtn.className = "btn-secondary";
+    csvBtn.textContent = "ส่งออก CSV";
+    csvBtn.onclick = exportMSACSV;
+    clearBtn.insertAdjacentElement("afterend", csvBtn);
+  }
+
+  // 2) ดึงข้อมูลและวาดกราฟ Kappa 2 ตัว
+  function drawKappaCharts() {
+    const wrap = document.getElementById("kappaChartsWrap");
+    if (!wrap) return;
+    wrap.style.display = "grid";
+
+    const { ref, data } = getKappaMatrix();
+    const apps = [
+      document.getElementById("appNameA").value.trim() || "Appraiser A",
+      document.getElementById("appNameB").value.trim() || "Appraiser B",
+      document.getElementById("appNameC").value.trim() || "Appraiser C"
+    ];
+
+    const withinPct = [], masterPct = [], kWithin = [], kMaster = [];
+    for (let a = 0; a < APPRAISERS; a++) {
+      const t1 = [], t2 = [], stdEx = [], appEx = [];
+      let wMatch = 0, mMatch = 0;
+      for (let p = 0; p < PARTS; p++) {
+        const v1 = data[p][a][0], v2 = data[p][a][1];
+        t1.push(v1); t2.push(v2);
+        if (v1 === v2) wMatch++;
+        if (v1 === ref[p] && v2 === ref[p]) mMatch++;
+        stdEx.push(ref[p], ref[p]); appEx.push(v1, v2);
+      }
+      withinPct.push((wMatch / PARTS) * 100);
+      masterPct.push((mMatch / PARTS) * 100);
+      kWithin.push(Math.max(0, cohenKappa(t1, t2)));
+      kMaster.push(Math.max(0, cohenKappa(stdEx, appEx)));
+    }
+
+    drawGroupedBar("kappaAgreeChart", "Assessment Agreement (%)", apps, withinPct, masterPct, 100, "%", [
+      { v: 90, label: "Target 90%", color: "#22c55e" }
+    ]);
+    drawGroupedBar("kappaValChart", "Kappa Value Comparison", apps, kWithin, kMaster, 1.0, "", [
+      { v: 0.75, label: "PASS 0.75", color: "#22c55e" },
+      { v: 0.40, label: "FAIL 0.40", color: "#ef4444" }
+    ]);
+  }
+
+  function drawGroupedBar(id, title, labels, s1, s2, maxV, unit, refs) {
+    const c = document.getElementById(id);
+    if (!c) return;
+    const ctx = c.getContext("2d");
+    const st = getComputedStyle(document.body);
+    const txt = st.getPropertyValue("--text-strong").trim() || "#f8fafc";
+    const muted = st.getPropertyValue("--text-muted").trim() || "#94a3b8";
+
+    ctx.clearRect(0, 0, c.width, c.height);
+    const pad = { t: 36, r: 72, b: 32, l: 42 };
+    const w = c.width - pad.l - pad.r, h = c.height - pad.t - pad.b;
+    const getY = v => pad.t + h - (Math.min(maxV, Math.max(0, v)) / maxV) * h;
+
+    // Title & Legend
+    ctx.fillStyle = txt; ctx.font = "bold 12px sans-serif"; ctx.fillText(title, pad.l, 16);
+    ctx.fillStyle = "#38bdf8"; ctx.fillRect(pad.l, 22, 10, 8);
+    ctx.fillStyle = muted; ctx.font = "10.5px sans-serif"; ctx.fillText("Within", pad.l + 14, 29);
+    ctx.fillStyle = "#10b981"; ctx.fillRect(pad.l + 60, 22, 10, 8);
+    ctx.fillStyle = muted; ctx.fillText("vs Master", pad.l + 74, 29);
+
+    // Threshold lines
+    refs.forEach(r => {
+      const y = getY(r.v);
+      ctx.strokeStyle = r.color; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + w, y); ctx.stroke();
+      ctx.fillStyle = r.color; ctx.font = "10px sans-serif";
+      ctx.fillText(r.label, pad.l + w + 4, y + 3);
+    });
+    ctx.setLineDash([]);
+
+    // Bars
+    const groupW = w / labels.length;
+    const barW = Math.min(34, groupW * 0.28);
+    labels.forEach((lb, i) => {
+      const cx = pad.l + groupW * i + groupW / 2;
+      const y1 = getY(s1[i]), y2 = getY(s2[i]);
+
+      ctx.fillStyle = "#38bdf8"; ctx.fillRect(cx - barW - 3, y1, barW, pad.t + h - y1);
+      ctx.fillStyle = "#10b981"; ctx.fillRect(cx + 3, y2, barW, pad.t + h - y2);
+
+      ctx.fillStyle = txt; ctx.font = "bold 10px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(unit ? s1[i].toFixed(0) + unit : s1[i].toFixed(2), cx - barW / 2 - 3, y1 - 4);
+      ctx.fillText(unit ? s2[i].toFixed(0) + unit : s2[i].toFixed(2), cx + barW / 2 + 3, y2 - 4);
+
+      ctx.fillStyle = muted; ctx.font = "11px sans-serif";
+      ctx.fillText(lb.slice(0, 12), cx, c.height - 10);
+      ctx.textAlign = "left";
+    });
+  }
+
+  // 3) เชื่อมฟังก์ชันเดิม (ไม่ต้องแก้ Logic ใน index.html)
+  const origCalcKappa = window.calculateKappa;
+  window.calculateKappa = function () {
+    origCalcKappa();
+    drawKappaCharts();
+  };
+
+  const origCalcAnova = window.calculateANOVA;
+  window.calculateANOVA = function () {
+    const wrap = document.getElementById("kappaChartsWrap");
+    if (wrap) wrap.style.display = "none";
+    origCalcAnova();
+  };
+
+  const origSwitch = window.switchModule;
+  window.switchModule = function (mod) {
+    origSwitch(mod);
+    const wrap = document.getElementById("kappaChartsWrap");
+    if (wrap) wrap.style.display = "none";
+  };
+
+  const origTheme = window.toggleTheme;
+  window.toggleTheme = function () {
+    origTheme();
+    if (activeModule === "KAPPA" && document.getElementById("resultCard").style.display !== "none") {
+      drawKappaCharts();
+    }
+  };
+
+  // 4) เพิ่มปุ่ม "ตีกลับ" (Reject) ในตาราง Studies Log
+  const origRenderHist = window.renderOnlineHistory;
+  window.renderOnlineHistory = function () {
+    origRenderHist();
+    const canReject = hasRole("OWNER") || hasRole("ADMIN") || hasRole("CHECKER") || hasRole("APPROVER");
+    if (!canReject) return;
+
+    document.querySelectorAll("#historyBody tr").forEach(tr => {
+      const tds = tr.querySelectorAll("td");
+      if (tds.length < 9) return;
+      const appStat = tds[7].textContent.trim();
+      if (appStat !== "PENDING_CHECK" && appStat !== "CHECKED") return;
+
+      const viewBtn = tds[8].querySelector('button[onclick^="loadOnlineItem"]');
+      const match = viewBtn && viewBtn.getAttribute("onclick").match(/'([^']+)'/);
+      if (!match) return;
+
+      const rejBtn = document.createElement("button");
+      rejBtn.className = "btn-secondary";
+      rejBtn.style.cssText = "padding:3px 6px; font-size:11px; color:var(--fail); margin-left:3px;";
+      rejBtn.textContent = "ตีกลับ";
+      rejBtn.onclick = () => workflowAction("reject_log", match[1], `ยืนยันตีกลับรายการ ${match[1]} เป็น DRAFT?`);
+      tds[8].appendChild(rejBtn);
+    });
+  };
+
+  // 5) ส่งออก CSV (รองรับทั้ง ANOVA และ KAPPA)
+  window.exportMSACSV = function () {
+    if (!lastResult) return alert("กรุณากดคำนวณผล MSA ก่อนส่งออก CSV");
+    const sup = document.getElementById("supplierCode").value || "-";
+    const part = document.getElementById("partNo").value || "MSA";
+    const lines = [
+      ["Module", "Process", "Supplier", "Customer", "Model", "Part_No", "Characteristic", "Gage_ID", "Metric_1", "Metric_2", "Metric_3", "Status"],
+      [activeModule, document.getElementById("processStage").value, sup, document.getElementById("customer").value, document.getElementById("modelName").value, part, document.getElementById("charName").value, document.getElementById("gageId").value, lastResult.metric1, lastResult.metric2, lastResult.metric3, lastResult.statusCode],
+      []
+    ];
+
+    if (activeModule === "ANOVA") {
+      lines.push(["Part", "Appraiser", "Trial", "Value"]);
+      for (let p = 0; p < PARTS; p++) for (let a = 0; a < APPRAISERS; a++) for (let t = 0; t < TRIALS; t++)
+        lines.push([p + 1, String.fromCharCode(65 + a), t + 1, lastResult.rawData[p][a][t]]);
+    } else {
+      lines.push(["Part", "Master_Ref", "AppA_T1", "AppA_T2", "AppB_T1", "AppB_T2", "AppC_T1", "AppC_T2"]);
+      for (let p = 0; p < PARTS; p++) {
+        const d = lastResult.rawData.data[p];
+        lines.push([p + 1, lastResult.rawData.ref[p], d[0][0], d[0][1], d[1][0], d[1][1], d[2][0], d[2][1]]);
+      }
+    }
+
+    const csv = "\uFEFF" + lines.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+    a.download = `MSA_${activeModule}_${part}.csv`;
+    a.click();
+  };
+})();
