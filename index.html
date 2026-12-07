@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ANOVA Gage R&R Calculator (AIAG MSA)</title>
+  <title>ANOVA Gage R&R System (AIAG MSA)</title>
   <style>
     :root {
       --bg-page: #0f172a; --bg-card: #1e293b; --bg-input: #0f172a; --bg-th: #0b1324;
@@ -18,49 +18,51 @@
       --border: #cbd5e1; --border-input: #94a3b8; --pass: #15803d; --warn: #b45309; --fail: #b91c1c;
     }
     * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, sans-serif; }
-    body { margin: 0; background: var(--bg-page); color: var(--text-main); padding: 20px; transition: 0.2s; }
-    .container { max-width: 1180px; margin: 0 auto; }
-    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
-    h1 { margin: 0 0 4px; font-size: 23px; color: var(--accent); }
-    .sub { color: var(--text-muted); font-size: 13.5px; }
-    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
-    .grid-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
-    label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px; font-weight: 600; }
-    input, select, textarea { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-input); background: var(--bg-input); color: var(--text-strong); font-size: 13.5px; }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
-    button { padding: 8px 13px; border: 1px solid transparent; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 13px; }
+    body { margin: 0; background: var(--bg-page); color: var(--text-main); padding: 18px; transition: 0.2s; }
+    .container { max-width: 1200px; margin: 0 auto; }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    h1 { margin: 0 0 2px; font-size: 22px; color: var(--accent); }
+    .sub { color: var(--text-muted); font-size: 13px; }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 15px; margin-bottom: 14px; }
+    .grid-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 8px; }
+    label { display: block; font-size: 11.5px; color: var(--text-muted); margin-bottom: 3px; font-weight: 600; }
+    input, select, textarea { width: 100%; padding: 7px 9px; border-radius: 7px; border: 1px solid var(--border-input); background: var(--bg-input); color: var(--text-strong); font-size: 13px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; align-items: center; }
+    button { padding: 7px 12px; border: 1px solid transparent; border-radius: 7px; font-weight: 600; cursor: pointer; font-size: 12.5px; }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: var(--btn-primary); color: #fff; }
     .btn-cloud { background: var(--btn-cloud); color: #fff; }
+    .btn-warn { background: #b45309; color: #fff; }
     .btn-danger { background: #b91c1c; color: #fff; }
     .btn-secondary { background: var(--btn-sec); color: var(--text-strong); border-color: var(--border); }
     .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--bg-th); border: 1px solid var(--border); }
 
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12.5px; }
-    th, td { border: 1px solid var(--border); padding: 6px; text-align: center; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
+    th, td { border: 1px solid var(--border); padding: 5px 6px; text-align: center; }
     th { background: var(--bg-th); color: var(--text-strong); font-weight: 600; }
-    td input { padding: 4px 6px; text-align: right; font-size: 12.5px; }
+    td input { padding: 4px 5px; text-align: right; font-size: 12px; }
     .table-wrap { overflow-x: auto; }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-top: 10px; }
-    .kpi { background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
-    .kpi .title { font-size: 11.5px; color: var(--text-muted); }
-    .kpi .val { font-size: 19px; font-weight: 700; margin-top: 4px; color: var(--text-strong); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 10px; }
+    .kpi { background: var(--bg-input); border: 1px solid var(--border); border-radius: 9px; padding: 10px; }
+    .kpi .title { font-size: 11px; color: var(--text-muted); }
+    .kpi .val { font-size: 18px; font-weight: 700; margin-top: 3px; color: var(--text-strong); }
     .pass { color: var(--pass) !important; } .warn { color: var(--warn) !important; } .fail { color: var(--fail) !important; }
 
-    canvas { width: 100%; max-height: 260px; background: var(--bg-input); border-radius: 10px; border: 1px solid var(--border); margin-top: 10px; }
-    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 10px; margin-top: 10px; }
+    canvas { width: 100%; max-height: 250px; background: var(--bg-input); border-radius: 9px; border: 1px solid var(--border); margin-top: 10px; }
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 10px; margin-top: 10px; }
 
-    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.75); z-index: 50; align-items: center; justify-content: center; padding: 16px; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78); z-index: 50; align-items: center; justify-content: center; padding: 14px; }
     .modal-backdrop.open { display: flex; }
-    .modal-box { width: 100%; max-width: 440px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; color: var(--text-main); }
+    .modal-box { width: 100%; max-width: 440px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; color: var(--text-main); }
     .pwd-wrap { position: relative; }
     .pwd-toggle { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--text-muted); padding: 4px; cursor: pointer; }
 
     .print-only { display: none; }
-    .sign-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; text-align: center; }
-    .sign-box { border: 1px solid var(--border); border-radius: 8px; padding: 14px 10px; }
-    .sign-line { border-bottom: 1px dashed var(--text-muted); height: 34px; margin: 12px 16px 6px; }
+    .sign-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 20px; text-align: center; }
+    .sign-box { border: 1px solid var(--border); border-radius: 8px; padding: 12px 8px; }
+    .sign-line { border-bottom: 1px dashed var(--text-muted); height: 32px; margin: 10px 14px 6px; }
 
     @media print {
       body { background: #fff !important; color: #000 !important; padding: 0; }
@@ -68,21 +70,22 @@
       .print-only { display: block !important; }
       .card { box-shadow: none; border: 1px solid #cbd5e1; background: #fff !important; color: #000 !important; break-inside: avoid; }
       th { background: #f1f5f9 !important; color: #000 !important; }
-      input, select { border: none !important; background: transparent !important; color: #000 !important; padding: 2px !important; }
+      input, select { border: none !important; background: transparent !important; color: #000 !important; padding: 1px !important; }
       canvas { border: 1px solid #cbd5e1 !important; background: #fff !important; }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="print-only" style="border:2px solid #0f172a; padding:12px; margin-bottom:14px; border-radius:6px;">
+    <!-- หัวกระดาษมาตรฐาน PPAP / QOS (แสดงตอน Print/PDF) -->
+    <div class="print-only" style="border:2px solid #0f172a; padding:10px 14px; margin-bottom:12px; border-radius:6px;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <div>
-          <strong style="font-size:18px;">MEASUREMENT SYSTEM ANALYSIS (ANOVA GAGE R&amp;R REPORT)</strong><br />
-          <span style="font-size:12px;">AIAG MSA 4th Edition / PPAP &amp; QOS Standard</span>
+          <strong style="font-size:17px;">MEASUREMENT SYSTEM ANALYSIS (ANOVA GAGE R&amp;R REPORT)</strong><br />
+          <span style="font-size:11.5px;">AIAG MSA 4th Edition / PPAP &amp; QOS Standard</span>
         </div>
-        <div style="text-align:right; font-size:12px;">
-          <div><strong>Doc Ref:</strong> <span id="printDocId">-</span></div>
+        <div style="text-align:right; font-size:11.5px;">
+          <div><strong>Study ID:</strong> <span id="printDocId">-</span></div>
           <div><strong>Date:</strong> <span id="printDate">-</span></div>
         </div>
       </div>
@@ -90,8 +93,8 @@
 
     <div class="topbar no-print">
       <div>
-        <h1>ANOVA Gage R&amp;R Calculator</h1>
-        <div class="sub">AIAG MSA (Ford / Isuzu) — 10 Parts × 3 Appraisers × 3 Trials | Online Google Sheets</div>
+        <h1>ANOVA Gage R&amp;R System</h1>
+        <div class="sub">AIAG MSA (10 Parts × 3 Appraisers × 3 Trials) | Auto-Save, MSA Plan &amp; Workflow</div>
       </div>
       <div class="btn-row" style="margin-top:0;">
         <span id="userBadge" class="badge">🔒 ยังไม่เข้าสู่ระบบ</span>
@@ -102,41 +105,60 @@
       </div>
     </div>
 
+    <!-- การ์ดข้อมูลชิ้นงาน & ปุ่มควบคุม -->
     <div class="card">
       <div class="grid-top">
         <div>
           <label>ลูกค้า (Customer)</label>
-          <select id="customer"><option value="FORD">FORD</option><option value="ISUZU">ISUZU</option><option value="OTHER">OTHER</option></select>
+          <select id="customer" onchange="autoSaveLocal()"><option value="FORD">FORD</option><option value="ISUZU">ISUZU</option><option value="OTHER">OTHER</option></select>
         </div>
-        <div><label>Part No. / ชิ้นงาน</label><input id="partNo" type="text" value="FRAME-LH-001" /></div>
-        <div><label>หัวข้อที่วัด (Characteristic)</label><input id="charName" type="text" value="Hole Position X (mm)" /></div>
-        <div><label>Gage ID / เครื่องมือวัด</label><input id="gageId" type="text" value="CMM-01 / PIN-10" /></div>
-        <div><label>USL</label><input id="usl" type="number" step="any" value="10.50" /></div>
-        <div><label>LSL</label><input id="lsl" type="number" step="any" value="9.50" /></div>
+        <div><label>รุ่น / โปรเจกต์ (Model)</label><input id="modelName" type="text" placeholder="เช่น T6 / RG01" oninput="autoSaveLocal()" /></div>
+        <div><label>Part No. / ชิ้นงาน</label><input id="partNo" type="text" value="FRAME-LH-001" oninput="autoSaveLocal()" /></div>
+        <div><label>หัวข้อที่วัด (Characteristic)</label><input id="charName" type="text" value="Hole Position X (mm)" oninput="autoSaveLocal()" /></div>
+        <div><label>Gage ID / เครื่องมือวัด</label><input id="gageId" type="text" value="CMM-01 / PIN-10" oninput="autoSaveLocal()" /></div>
+        <div><label>USL</label><input id="usl" type="number" step="any" value="10.50" oninput="autoSaveLocal()" /></div>
+        <div><label>LSL</label><input id="lsl" type="number" step="any" value="9.50" oninput="autoSaveLocal()" /></div>
       </div>
 
       <div class="btn-row no-print">
-        <select id="masterSelect" onchange="applyMasterData()" style="width:auto; min-width:220px;"><option value="">-- เลือกข้อมูลพื้นฐาน (Master Data) --</option></select>
+        <select id="masterSelect" onchange="applyMasterData()" style="width:auto; min-width:210px;"><option value="">-- ดึงจากแผน MSA Plan --</option></select>
         <button class="btn-primary" onclick="calculateGRR()">คำนวณ GR&amp;R</button>
-        <button class="btn-cloud" id="btnSaveCloud" onclick="saveToGoogleSheet()">บันทึกขึ้น Google Sheets</button>
-        <button class="btn-secondary" onclick="saveMasterData()">เพิ่ม Master</button>
-        <button class="btn-secondary" onclick="deleteMasterData()">ลบ Master</button>
+        <button class="btn-warn" id="btnSaveDraft" onclick="saveToGoogleSheet(true)">บันทึกร่าง (Draft)</button>
+        <button class="btn-cloud" id="btnSaveCloud" onclick="saveToGoogleSheet(false)">บันทึก &amp; ส่งตรวจ</button>
+        <button class="btn-secondary" onclick="openPlanModal()">+ เพิ่มแผน MSA Plan</button>
         <button class="btn-secondary" onclick="openPasteModal()">วางจาก Excel</button>
         <button class="btn-secondary" onclick="exportCSV()">ส่งออก CSV</button>
         <button class="btn-secondary" onclick="fillSampleData()">ตัวอย่าง</button>
         <button class="btn-secondary" onclick="clearData()">ล้างตาราง</button>
         <button class="btn-secondary" id="btnManageUsers" style="display:none;" onclick="openUserModal()">จัดการผู้ใช้ (Owner)</button>
-        <button class="btn-danger" id="btnClearAll" style="display:none;" onclick="clearAllDatabase()">Clear All (Owner)</button>
-        <span id="cloudStatus" style="font-size:12.5px; color:var(--accent); font-weight:600;"></span>
+        <button class="btn-danger" id="btnClearAll" style="display:none;" onclick="clearAllDatabase()">Clear All</button>
+      </div>
+      <div class="btn-row no-print" style="margin-top:6px;">
+        <span id="draftBanner" style="font-size:12px; color:var(--warn); font-weight:600;"></span>
+        <span id="cloudStatus" style="font-size:12px; color:var(--accent); font-weight:600;"></span>
       </div>
     </div>
 
+    <!-- การ์ดชื่อผู้วัด & ตารางกรอกค่า -->
     <div class="card">
-      <strong>ตารางกรอกค่าการวัด (10 Parts × 3 Appraisers × 3 Trials)</strong>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <strong>ตารางกรอกค่าการวัด (10 Parts × 3 Appraisers × 3 Trials)</strong>
+        <span id="fillProgress" class="badge">กรอกแล้ว 0 / 90 ช่อง</span>
+      </div>
+      <div class="grid-3">
+        <div><label>ชื่อผู้วัด A (Appraiser A)</label><input id="appNameA" type="text" value="Appraiser A" oninput="updateAppraiserHeaders(); autoSaveLocal();" /></div>
+        <div><label>ชื่อผู้วัด B (Appraiser B)</label><input id="appNameB" type="text" value="Appraiser B" oninput="updateAppraiserHeaders(); autoSaveLocal();" /></div>
+        <div><label>ชื่อผู้วัด C (Appraiser C)</label><input id="appNameC" type="text" value="Appraiser C" oninput="updateAppraiserHeaders(); autoSaveLocal();" /></div>
+      </div>
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th rowspan="2">Part</th><th colspan="3">Appraiser A</th><th colspan="3">Appraiser B</th><th colspan="3">Appraiser C</th></tr>
+            <tr>
+              <th rowspan="2">Part</th>
+              <th colspan="3" id="thAppA">Appraiser A</th>
+              <th colspan="3" id="thAppB">Appraiser B</th>
+              <th colspan="3" id="thAppC">Appraiser C</th>
+            </tr>
             <tr><th>T1</th><th>T2</th><th>T3</th><th>T1</th><th>T2</th><th>T3</th><th>T1</th><th>T2</th><th>T3</th></tr>
           </thead>
           <tbody id="inputBody"></tbody>
@@ -144,9 +166,11 @@
       </div>
     </div>
 
+    <!-- การ์ดผลลัพธ์ + กราฟ + ช่องลงนาม -->
     <div class="card" id="resultCard" style="display:none;">
       <strong>สรุปผลการวิเคราะห์ ANOVA GR&amp;R</strong>
       <div id="studyMetaLine" class="sub" style="margin-top:4px;"></div>
+      <div id="appraiserMetaLine" class="sub" style="margin-top:2px;"></div>
       <div id="statusBanner" style="margin-top:8px; font-size:15px; font-weight:700;"></div>
       <div class="kpi-grid" id="kpiGrid"></div>
 
@@ -157,33 +181,48 @@
         </table>
       </div>
 
-      <canvas id="barChart" width="960" height="240"></canvas>
+      <canvas id="barChart" width="960" height="230"></canvas>
       <div class="charts-grid">
-        <canvas id="rChart" width="540" height="230"></canvas>
-        <canvas id="xbarChart" width="540" height="230"></canvas>
+        <canvas id="rChart" width="540" height="220"></canvas>
+        <canvas id="xbarChart" width="540" height="220"></canvas>
       </div>
-      <canvas id="interChart" width="960" height="240"></canvas>
+      <canvas id="interChart" width="960" height="230"></canvas>
 
       <div class="sign-grid">
         <div class="sign-box"><strong>Prepared By</strong><div class="sign-line"></div><div id="signPrepared" class="sub">-</div></div>
-        <div class="sign-box"><strong>Checked By</strong><div class="sign-line"></div><div class="sub">QA / STA Engineer</div></div>
+        <div class="sign-box"><strong>Checked By</strong><div class="sign-line"></div><div id="signChecked" class="sub">Pending Check</div></div>
         <div class="sign-box"><strong>Approved By</strong><div class="sign-line"></div><div id="signApproved" class="sub">Pending Approval</div></div>
       </div>
     </div>
 
+    <!-- การ์ดแผนงาน MSA Plan & ความคืบหน้า -->
     <div class="card no-print">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <strong>ประวัติการคำนวณออนไลน์ (Google Sheets Database)</strong>
-        <button class="btn-secondary" style="padding:6px 12px; font-size:12px;" onclick="loadFromGoogleSheet()">รีเฟรชข้อมูล</button>
-      </div>
-      <div class="btn-row" style="margin-top:10px;">
-        <input id="searchHistory" type="text" placeholder="ค้นหา Part No. / หัวข้อ / Gage ID..." oninput="renderOnlineHistory()" style="max-width:260px;" />
-        <select id="filterCustomer" onchange="renderOnlineHistory()" style="width:auto;"><option value="">ลูกค้าทั้งหมด</option><option value="FORD">FORD</option><option value="ISUZU">ISUZU</option><option value="OTHER">OTHER</option></select>
-        <select id="filterStatus" onchange="renderOnlineHistory()" style="width:auto;"><option value="">สถานะผลทั้งหมด</option><option value="PASS">PASS</option><option value="MARGINAL">MARGINAL</option><option value="FAIL">FAIL</option></select>
+        <strong>แผนรายการที่ต้องทำ GR&amp;R (MSA Plan &amp; Progress)</strong>
+        <span id="planProgressBadge" class="badge">ความคืบหน้า: 0 / 0 รายการ</span>
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>เวลาบันทึก</th><th>ลูกค้า</th><th>Part No.</th><th>หัวข้อที่วัด</th><th>%SV</th><th>%Tol</th><th>ndc</th><th>ผลลัพธ์</th><th>อนุมัติ</th><th>จัดการ</th></tr></thead>
+          <thead><tr><th>ลูกค้า</th><th>Model</th><th>Part No.</th><th>หัวข้อที่วัด</th><th>Gage ID</th><th>กำหนดเสร็จ / รอบ</th><th>สถานะแผน</th><th>จัดการ</th></tr></thead>
+          <tbody id="planTableBody"><tr><td colspan="8" style="color:var(--text-muted);">กรุณาเข้าสู่ระบบเพื่อดูแผนงาน</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- การ์ดประวัติออนไลน์ -->
+    <div class="card no-print">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <strong>ประวัติการคำนวณออนไลน์ (Studies Log)</strong>
+        <button class="btn-secondary" style="padding:5px 10px; font-size:12px;" onclick="loadFromGoogleSheet()">รีเฟรชข้อมูล</button>
+      </div>
+      <div class="btn-row" style="margin-top:8px;">
+        <input id="searchHistory" type="text" placeholder="ค้นหา Part No. / Model / หัวข้อ / Gage..." oninput="renderOnlineHistory()" style="max-width:250px;" />
+        <select id="filterCustomer" onchange="renderOnlineHistory()" style="width:auto;"><option value="">ลูกค้าทั้งหมด</option><option value="FORD">FORD</option><option value="ISUZU">ISUZU</option><option value="OTHER">OTHER</option></select>
+        <select id="filterStatus" onchange="renderOnlineHistory()" style="width:auto;"><option value="">ผลทั้งหมด</option><option value="PASS">PASS</option><option value="MARGINAL">MARGINAL</option><option value="FAIL">FAIL</option><option value="DRAFT">DRAFT</option></select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>เวลาบันทึก</th><th>ลูกค้า/Model</th><th>Part No.</th><th>หัวข้อที่วัด</th><th>%SV</th><th>%Tol</th><th>ndc</th><th>ผลลัพธ์</th><th>สถานะอนุมัติ</th><th>จัดการ</th></tr></thead>
           <tbody id="historyBody"><tr><td colspan="10" style="color:var(--text-muted);">กรุณาเข้าสู่ระบบเพื่อโหลดข้อมูลออนไลน์</td></tr></tbody>
         </table>
       </div>
@@ -194,35 +233,61 @@
   <div class="modal-backdrop" id="loginModal">
     <div class="modal-box">
       <strong style="font-size:16px; color:var(--accent);">เข้าสู่ระบบ (GR&amp;R Online)</strong>
-      <div style="margin-top:12px;"><label>อีเมล (Email)</label><input id="loginEmail" type="email" placeholder="Kongka4414@gmail.com" /></div>
+      <div style="margin-top:10px;"><label>อีเมล</label><input id="loginEmail" type="email" placeholder="Kongka4414@gmail.com" /></div>
       <div style="margin-top:10px;">
-        <label>รหัสผ่าน (Password)</label>
+        <label>รหัสผ่าน</label>
         <div class="pwd-wrap">
           <input id="loginPassword" type="password" placeholder="กรอกรหัสผ่าน" />
           <button type="button" class="pwd-toggle" onclick="togglePwd('loginPassword', this)">👁️</button>
         </div>
       </div>
-      <div id="loginMsg" style="font-size:12.5px; color:var(--fail); margin-top:8px;"></div>
+      <div id="loginMsg" style="font-size:12px; color:var(--fail); margin-top:8px;"></div>
       <div class="btn-row" style="justify-content:flex-end;">
-        <button class="btn-secondary" onclick="closeLoginModal()">ยกเลิก</button>
+        <button class="btn-secondary" onclick="closeModal('loginModal')">ยกเลิก</button>
         <button class="btn-primary" id="btnLoginSubmit" onclick="submitLogin()">เข้าสู่ระบบ</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal User Management (OWNER Only) -->
+  <!-- Modal เพิ่มแผน MSA Plan -->
+  <div class="modal-backdrop" id="planModal">
+    <div class="modal-box" style="max-width:560px;">
+      <strong style="font-size:16px; color:var(--accent);">เพิ่มรายการแผนงานที่ต้องทำ GR&amp;R (MSA Plan)</strong>
+      <div class="grid-top" style="margin-top:10px;">
+        <div><label>ลูกค้า</label><select id="pCust"><option value="FORD">FORD</option><option value="ISUZU">ISUZU</option><option value="OTHER">OTHER</option></select></div>
+        <div><label>Model / โปรเจกต์</label><input id="pModel" type="text" placeholder="เช่น T6 / RG01" /></div>
+        <div><label>Part No.</label><input id="pPart" type="text" placeholder="FRAME-LH-001" /></div>
+        <div><label>หัวข้อที่วัด (Characteristic)</label><input id="pChar" type="text" placeholder="Hole Position X" /></div>
+        <div><label>Gage ID / เครื่องมือวัด</label><input id="pGage" type="text" placeholder="CMM-01" /></div>
+        <div><label>LSL</label><input id="pLsl" type="number" step="any" /></div>
+        <div><label>USL</label><input id="pUsl" type="number" step="any" /></div>
+        <div><label>กำหนดเสร็จ / วันครบกำหนด</label><input id="pDue" type="date" /></div>
+        <div><label>รอบการทบทวน</label><select id="pCycle"><option value="12 เดือน">ทุก 1 ปี (12 เดือน)</option><option value="ครั้งเดียว">งานใหม่ (ครั้งเดียว)</option></select></div>
+      </div>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button class="btn-secondary" onclick="closeModal('planModal')">ยกเลิก</button>
+        <button class="btn-primary" onclick="submitPlanMaster()">บันทึกแผน MSA Plan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal จัดการผู้ใช้ (OWNER Only) -->
   <div class="modal-backdrop" id="userModal">
     <div class="modal-box" style="max-width:660px;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <strong style="font-size:16px; color:var(--accent);">จัดการผู้ใช้ระบบ (OWNER Only)</strong>
-        <button class="btn-secondary" style="padding:4px 10px;" onclick="closeUserModal()">ปิด</button>
+        <button class="btn-secondary" style="padding:4px 10px;" onclick="closeModal('userModal')">ปิด</button>
       </div>
-      <div class="grid-top" style="margin-top:12px;">
+      <div class="grid-top" style="margin-top:10px;">
         <div><label>อีเมล</label><input id="newUserEmail" type="email" placeholder="user@company.com" /></div>
-        <div><label>ชื่อผู้ใช้</label><input id="newUserName" type="text" placeholder="ชื่อ-นามสกุล" /></div>
+        <div><label>ชื่อ-นามสกุล</label><input id="newUserName" type="text" placeholder="ชื่อสำหรับแสดงในใบเซ็น" /></div>
         <div>
           <label>สิทธิ์ (Role)</label>
-          <select id="newUserRole"><option value="USER">USER (บันทึก/ดู)</option><option value="APPROVER">APPROVER (อนุมัติ/ลบ)</option></select>
+          <select id="newUserRole">
+            <option value="USER">USER (กรอก/บันทึก)</option>
+            <option value="CHECKER">CHECKER (ตรวจสอบ)</option>
+            <option value="APPROVER">APPROVER (อนุมัติ/ลบ)</option>
+          </select>
         </div>
         <div>
           <label>รหัสผ่าน</label>
@@ -234,9 +299,9 @@
       </div>
       <div class="btn-row">
         <button class="btn-primary" id="btnAddUser" onclick="addNewUser()">+ เพิ่มผู้ใช้ใหม่</button>
-        <span id="userModalMsg" style="font-size:12.5px; color:var(--accent);"></span>
+        <span id="userModalMsg" style="font-size:12px; color:var(--accent);"></span>
       </div>
-      <div class="table-wrap" style="max-height:260px; overflow-y:auto; margin-top:10px;">
+      <div class="table-wrap" style="max-height:240px; overflow-y:auto; margin-top:8px;">
         <table>
           <thead><tr><th>อีเมล</th><th>ชื่อ</th><th>สิทธิ์</th><th>จัดการ</th></tr></thead>
           <tbody id="userTableBody"><tr><td colspan="4">กำลังโหลด...</td></tr></tbody>
@@ -247,11 +312,11 @@
 
   <!-- Modal Excel Paste -->
   <div class="modal-backdrop" id="pasteModal">
-    <div class="modal-box" style="max-width:640px;">
+    <div class="modal-box" style="max-width:620px;">
       <strong style="font-size:16px; color:var(--accent);">วางข้อมูลจาก Excel (10 แถว × 9 คอลัมน์)</strong>
-      <textarea id="excelPasteArea" rows="10" style="margin-top:10px;" placeholder="วางข้อมูลจาก Excel ที่นี่..."></textarea>
+      <textarea id="excelPasteArea" rows="10" style="margin-top:8px;" placeholder="วางข้อมูลจาก Excel ที่นี่..."></textarea>
       <div class="btn-row" style="justify-content:flex-end;">
-        <button class="btn-secondary" onclick="closePasteModal()">ยกเลิก</button>
+        <button class="btn-secondary" onclick="closeModal('pasteModal')">ยกเลิก</button>
         <button class="btn-primary" onclick="applyExcelPaste()">นำข้อมูลลงตาราง</button>
       </div>
     </div>
@@ -261,18 +326,93 @@
     const PARTS = 10, APPRAISERS = 3, TRIALS = 3;
     const STORAGE_KEY_THEME = "grr_anova_theme_v1";
     const STORAGE_KEY_USER = "grr_anova_user_v1";
+    const STORAGE_KEY_AUTOSAVE = "grr_anova_autosave_v1";
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxtkLcSvGeHvMpfrCn2uD12_LTKh0R3s_5u4IHhIncB2s-wR95X6hFX15KV3rA64P07/exec";
 
-    let lastReportData = null, onlineLogs = [], masterList = [], currentUser = null, authToken = null;
+    let lastReportData = null, onlineLogs = [], masterList = [], currentUser = null, authToken = null, activeDraftId = null;
 
     function setCloudStatus(msg) { document.getElementById("cloudStatus").textContent = msg; }
-    function togglePwd(id, btn) {
-      const el = document.getElementById(id);
-      el.type = el.type === "password" ? "text" : "password";
-      btn.textContent = el.type === "password" ? "👁️" : "🙈";
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function togglePwd(id, btn) { const el = document.getElementById(id); el.type = el.type === "password" ? "text" : "password"; btn.textContent = el.type === "password" ? "👁️" : "🙈"; }
+
+    function formatTime(ts) {
+      if (!ts) return "-";
+      const s = String(ts);
+      if (s.includes("T") && s.endsWith("Z")) {
+        const d = new Date(s);
+        if (!Number.isNaN(d.getTime())) return d.toLocaleString("th-TH", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+      }
+      return s;
     }
 
-    // --- Auth & Session Token ---
+    function updateAppraiserHeaders() {
+      document.getElementById("thAppA").textContent = document.getElementById("appNameA").value.trim() || "Appraiser A";
+      document.getElementById("thAppB").textContent = document.getElementById("appNameB").value.trim() || "Appraiser B";
+      document.getElementById("thAppC").textContent = document.getElementById("appNameC").value.trim() || "Appraiser C";
+    }
+
+    function getRawMatrixAndCount() {
+      const y = []; let filled = 0;
+      for (let p = 0; p < PARTS; p++) {
+        y[p] = [];
+        for (let a = 0; a < APPRAISERS; a++) {
+          y[p][a] = [];
+          for (let t = 0; t < TRIALS; t++) {
+            const raw = document.getElementById(`cell_${p}_${a}_${t}`).value;
+            const num = parseFloat(raw);
+            if (raw !== "" && !Number.isNaN(num)) { y[p][a][t] = num; filled++; }
+            else y[p][a][t] = "";
+          }
+        }
+      }
+      document.getElementById("fillProgress").textContent = `กรอกแล้ว ${filled} / 90 ช่อง`;
+      return { y, filled };
+    }
+
+    function autoSaveLocal() {
+      const { y, filled } = getRawMatrixAndCount();
+      const draft = {
+        activeDraftId, customer: document.getElementById("customer").value, modelName: document.getElementById("modelName").value,
+        partNo: document.getElementById("partNo").value, charName: document.getElementById("charName").value,
+        gageId: document.getElementById("gageId").value, usl: document.getElementById("usl").value, lsl: document.getElementById("lsl").value,
+        appraisers: [document.getElementById("appNameA").value, document.getElementById("appNameB").value, document.getElementById("appNameC").value],
+        rawMatrix: y, savedAt: new Date().toLocaleTimeString("th-TH")
+      };
+      localStorage.setItem(STORAGE_KEY_AUTOSAVE, JSON.stringify(draft));
+      document.getElementById("draftBanner").textContent = filled < 90
+        ? `💾 Auto-Save (${draft.savedAt}) | กรอกยังไม่ครบ (${filled}/90) — ยังส่งอนุมัติไม่ได้`
+        : `💾 Auto-Save (${draft.savedAt}) | กรอกครบ 90 ช่องแล้ว พร้อมคำนวณและส่งตรวจ`;
+    }
+
+    function restoreAutoSave() {
+      try {
+        const d = JSON.parse(localStorage.getItem(STORAGE_KEY_AUTOSAVE));
+        if (!d) return false;
+        activeDraftId = d.activeDraftId || null;
+        document.getElementById("customer").value = d.customer || "FORD";
+        document.getElementById("modelName").value = d.modelName || "";
+        document.getElementById("partNo").value = d.partNo || "";
+        document.getElementById("charName").value = d.charName || "";
+        document.getElementById("gageId").value = d.gageId || "";
+        document.getElementById("usl").value = d.usl ?? "";
+        document.getElementById("lsl").value = d.lsl ?? "";
+        if (Array.isArray(d.appraisers)) {
+          document.getElementById("appNameA").value = d.appraisers[0] || "Appraiser A";
+          document.getElementById("appNameB").value = d.appraisers[1] || "Appraiser B";
+          document.getElementById("appNameC").value = d.appraisers[2] || "Appraiser C";
+        }
+        updateAppraiserHeaders();
+        if (Array.isArray(d.rawMatrix)) {
+          for (let p = 0; p < PARTS; p++) for (let a = 0; a < APPRAISERS; a++) for (let t = 0; t < TRIALS; t++)
+            document.getElementById(`cell_${p}_${a}_${t}`).value = d.rawMatrix[p]?.[a]?.[t] ?? "";
+        }
+        const { filled } = getRawMatrixAndCount();
+        if (filled === 90) calculateGRR();
+        return true;
+      } catch (e) { return false; }
+    }
+
+    // --- Auth ---
     function loadSavedUser() {
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_USER));
@@ -294,14 +434,11 @@
         btnIn.style.display = "inline-block"; btnOut.style.display = "none";
         btnClear.style.display = "none"; btnUsers.style.display = "none";
       }
-      renderOnlineHistory();
+      renderPlanTable(); renderOnlineHistory();
     }
     function openLoginModal() { document.getElementById("loginMsg").textContent = ""; document.getElementById("loginModal").classList.add("open"); }
-    function closeLoginModal() { document.getElementById("loginModal").classList.remove("open"); }
     async function logoutUser(silent = false) {
-      if (authToken && !silent) {
-        fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "logout", token: authToken }) }).catch(() => {});
-      }
+      if (authToken && !silent) fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "logout", token: authToken }) }).catch(() => {});
       localStorage.removeItem(STORAGE_KEY_USER);
       currentUser = null; authToken = null; onlineLogs = []; masterList = [];
       renderMasterDropdown(); updateAuthUI(); setCloudStatus("🔒 ออกจากระบบแล้ว");
@@ -325,113 +462,175 @@
         authToken = data.token; currentUser = data.user;
         localStorage.setItem(STORAGE_KEY_USER, JSON.stringify({ token: authToken, user: currentUser }));
         document.getElementById("loginPassword").value = "";
-        closeLoginModal(); updateAuthUI(); await loadFromGoogleSheet();
+        closeModal("loginModal"); updateAuthUI(); await loadFromGoogleSheet();
       } catch (err) { msg.textContent = "❌ " + err.message; }
       finally { btn.disabled = false; }
     }
 
-    // --- API ---
+    // --- Google Sheets Sync & MSA Plan ---
     async function loadFromGoogleSheet() {
       if (!authToken) {
         setCloudStatus("🔒 กรุณาเข้าสู่ระบบเพื่อดูข้อมูลออนไลน์");
-        document.getElementById("historyBody").innerHTML = `<tr><td colspan="10" style="color:var(--text-muted);">กรุณากดปุ่ม "เข้าสู่ระบบ" ด้านบนเพื่อโหลดข้อมูลออนไลน์</td></tr>`;
+        document.getElementById("historyBody").innerHTML = `<tr><td colspan="10" style="color:var(--text-muted);">กรุณากดปุ่ม "เข้าสู่ระบบ" ด้านบน</td></tr>`;
+        document.getElementById("planTableBody").innerHTML = `<tr><td colspan="8" style="color:var(--text-muted);">กรุณาเข้าสู่ระบบเพื่อดูแผนงาน</td></tr>`;
         return;
       }
-      setCloudStatus("⏳ กำลังโหลดข้อมูลออนไลน์...");
+      setCloudStatus("⏳ กำลังซิงก์ข้อมูล...");
       try {
         const res = await fetch(`${GAS_WEB_APP_URL}?token=${encodeURIComponent(authToken)}`);
         const data = await res.json();
         if (handleAuthError(data)) return;
         if (data.status !== "success") throw new Error(data.message);
         onlineLogs = data.logs || []; masterList = data.masters || [];
-        renderMasterDropdown(); renderOnlineHistory();
+        renderMasterDropdown(); renderPlanTable(); renderOnlineHistory();
         setCloudStatus(`✅ ซิงก์แล้ว (${onlineLogs.length} รายการ)`);
       } catch (err) { setCloudStatus("❌ โหลดไม่สำเร็จ: " + err.message); }
     }
+
     function renderMasterDropdown() {
-      document.getElementById("masterSelect").innerHTML = `<option value="">-- เลือกข้อมูลพื้นฐาน (Master Data) --</option>` +
-        masterList.map((m, i) => `<option value="${i}">${m.Customer} | ${m.Part_No} - ${m.Characteristic}</option>`).join("");
+      document.getElementById("masterSelect").innerHTML = `<option value="">-- ดึงจากแผน MSA Plan --</option>` +
+        masterList.map((m, i) => `<option value="${i}">${m.Customer} | ${m.Part_No} - ${m.Characteristic} (${m.Gage_ID})</option>`).join("");
     }
-    function applyMasterData() {
-      const idx = document.getElementById("masterSelect").value;
-      if (idx === "") return;
+    function applyMasterData(idxOverride = null) {
+      const idx = idxOverride !== null ? idxOverride : document.getElementById("masterSelect").value;
+      if (idx === "" || !masterList[idx]) return;
       const m = masterList[idx];
+      activeDraftId = null;
       document.getElementById("customer").value = m.Customer || "FORD";
+      document.getElementById("modelName").value = m.Model || "";
       document.getElementById("partNo").value = m.Part_No || "";
       document.getElementById("charName").value = m.Characteristic || "";
       document.getElementById("gageId").value = m.Gage_ID || "";
       document.getElementById("lsl").value = m.LSL ?? "";
       document.getElementById("usl").value = m.USL ?? "";
+      autoSaveLocal();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
-    async function saveToGoogleSheet() {
-      if (!authToken) { openLoginModal(); return; }
-      if (!lastReportData) return alert("กรุณากดคำนวณ GR&R ก่อนบันทึก");
-      const btn = document.getElementById("btnSaveCloud"); btn.disabled = true; setCloudStatus("⏳ กำลังบันทึก...");
+
+    function openPlanModal() {
+      if (!authToken) return openLoginModal();
+      document.getElementById("pCust").value = document.getElementById("customer").value;
+      document.getElementById("pModel").value = document.getElementById("modelName").value;
+      document.getElementById("pPart").value = document.getElementById("partNo").value;
+      document.getElementById("pChar").value = document.getElementById("charName").value;
+      document.getElementById("pGage").value = document.getElementById("gageId").value;
+      document.getElementById("pLsl").value = document.getElementById("lsl").value;
+      document.getElementById("pUsl").value = document.getElementById("usl").value;
+      document.getElementById("planModal").classList.add("open");
+    }
+
+    async function submitPlanMaster() {
+      const payload = {
+        action: "save_master", token: authToken,
+        customer: document.getElementById("pCust").value, model: document.getElementById("pModel").value.trim(),
+        partNo: document.getElementById("pPart").value.trim(), charName: document.getElementById("pChar").value.trim(),
+        gageId: document.getElementById("pGage").value.trim(), lsl: document.getElementById("pLsl").value,
+        usl: document.getElementById("pUsl").value, dueDate: document.getElementById("pDue").value, cycle: document.getElementById("pCycle").value
+      };
+      if (!payload.partNo || !payload.charName || !payload.gageId) return alert("กรุณากรอก Part No., หัวข้อที่วัด และ Gage ID ให้ครบ");
+      setCloudStatus("⏳ กำลังบันทึกแผน MSA...");
       try {
-        const payload = { ...lastReportData, token: authToken, pctSV_GRR: Number(lastReportData.pctSV_GRR.toFixed(2)), pctTol_GRR: lastReportData.pctTol_GRR !== null ? Number(lastReportData.pctTol_GRR.toFixed(2)) : "" };
         const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
         const data = await res.json();
         if (handleAuthError(data)) return;
         if (data.status !== "success") throw new Error(data.message);
-        setCloudStatus(`✅ บันทึกสำเร็จ (${data.studyId})`); await loadFromGoogleSheet();
-      } catch (err) { setCloudStatus("❌ บันทึกไม่สำเร็จ: " + err.message); }
-      finally { btn.disabled = false; }
+        closeModal("planModal"); setCloudStatus("✅ เพิ่มแผน MSA สำเร็จ"); await loadFromGoogleSheet();
+      } catch (err) { alert("❌ " + err.message); }
     }
-    async function saveMasterData() {
-      if (!authToken) { openLoginModal(); return; }
-      const payload = { action: "save_master", token: authToken, customer: document.getElementById("customer").value, partNo: document.getElementById("partNo").value.trim(), partName: "", charName: document.getElementById("charName").value.trim(), gageId: document.getElementById("gageId").value.trim(), lsl: document.getElementById("lsl").value, usl: document.getElementById("usl").value };
-      if (!payload.partNo) return alert("กรุณากรอก Part No. ก่อน");
-      setCloudStatus("⏳ กำลังบันทึก Master...");
+
+    function renderPlanTable() {
+      const tbody = document.getElementById("planTableBody");
+      const canDel = currentUser && ["OWNER", "APPROVER"].includes(currentUser.role);
+      if (!masterList.length) {
+        document.getElementById("planProgressBadge").textContent = "ความคืบหน้า: 0 / 0 รายการ";
+        tbody.innerHTML = `<tr><td colspan="8" style="color:var(--text-muted);">${authToken ? "ยังไม่มีรายการแผน MSA Plan" : "กรุณาเข้าสู่ระบบ"}</td></tr>`;
+        return;
+      }
+      let doneCount = 0;
+      tbody.innerHTML = masterList.map((m, idx) => {
+        const match = onlineLogs.find(l => l.Part_No === m.Part_No && l.Characteristic === m.Characteristic && l.Gage_ID === m.Gage_ID);
+        let stLabel = "ยังไม่ทำ", stCls = "fail";
+        if (match) {
+          if (match.Approval_Status === "APPROVED" && match.Status === "PASS") { stLabel = "✅ ผ่านและอนุมัติแล้ว"; stCls = "pass"; doneCount++; }
+          else if (match.Approval_Status === "DRAFT") { stLabel = "📝 กำลังทำ (Draft)"; stCls = "warn"; }
+          else { stLabel = `⏳ ${match.Status} (${match.Approval_Status})`; stCls = "warn"; }
+        }
+        const dueTxt = m.Due_Date ? String(m.Due_Date).slice(0, 10) : "-";
+        const mid = String(m.Master_ID || "").replace(/'/g, "\\'");
+        return `<tr>
+          <td>${m.Customer || "-"}</td><td>${m.Model || "-"}</td><td>${m.Part_No || "-"}</td><td>${m.Characteristic || "-"}</td><td>${m.Gage_ID || "-"}</td>
+          <td>${dueTxt} (${m.Cycle || "12 เดือน"})</td><td class="${stCls}"><strong>${stLabel}</strong></td>
+          <td style="white-space:nowrap;">
+            <button class="btn-primary" style="padding:3px 7px; font-size:11px;" onclick="applyMasterData(${idx})">เริ่มทำ</button>
+            ${canDel ? `<button class="btn-secondary" style="padding:3px 7px; font-size:11px; color:var(--fail);" onclick="deleteMasterById('${mid}')">ลบ</button>` : ""}
+          </td></tr>`;
+      }).join("");
+      document.getElementById("planProgressBadge").textContent = `ความคืบหน้า: ${doneCount} / ${masterList.length} รายการ (${Math.round((doneCount / masterList.length) * 100)}%)`;
+    }
+
+    async function deleteMasterById(masterId) {
+      if (!confirm("ยืนยันลบรายการนี้จากแผน MSA Plan?")) return;
+      setCloudStatus("⏳ กำลังลบแผน...");
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "delete_master", token: authToken, masterId }) });
+        const data = await res.json();
+        if (handleAuthError(data)) return;
+        if (data.status !== "success") throw new Error(data.message);
+        setCloudStatus("✅ ลบแผนสำเร็จ"); await loadFromGoogleSheet();
+      } catch (err) { setCloudStatus("❌ " + err.message); }
+    }
+
+    // --- Save Draft / Submit & Workflow ---
+    async function saveToGoogleSheet(isDraft) {
+      if (!authToken) return openLoginModal();
+      const { y, filled } = getRawMatrixAndCount();
+      if (!isDraft && filled < 90) return alert(`กรอกข้อมูลยังไม่ครบ (${filled}/90 ช่อง) ไม่สามารถส่งตรวจได้\nกรุณากด "บันทึกร่าง (Draft)" แทน`);
+      if (!isDraft && !lastReportData) calculateGRR();
+
+      const appraisers = [
+        document.getElementById("appNameA").value.trim() || "Appraiser A",
+        document.getElementById("appNameB").value.trim() || "Appraiser B",
+        document.getElementById("appNameC").value.trim() || "Appraiser C"
+      ];
+      const payload = {
+        token: authToken, isDraft, studyId: activeDraftId || undefined,
+        customer: document.getElementById("customer").value, model: document.getElementById("modelName").value.trim(),
+        partNo: document.getElementById("partNo").value.trim(), charName: document.getElementById("charName").value.trim(),
+        gageId: document.getElementById("gageId").value.trim(), lsl: document.getElementById("lsl").value, usl: document.getElementById("usl").value,
+        appraisers, rawMatrix: y,
+        pctSV_GRR: (!isDraft && lastReportData) ? Number(lastReportData.pctSV_GRR.toFixed(2)) : "",
+        pctTol_GRR: (!isDraft && lastReportData && lastReportData.pctTol_GRR !== null) ? Number(lastReportData.pctTol_GRR.toFixed(2)) : "",
+        ndc: (!isDraft && lastReportData) ? lastReportData.ndc : "",
+        statusCode: (!isDraft && lastReportData) ? lastReportData.statusCode : "DRAFT"
+      };
+      setCloudStatus(isDraft ? "⏳ กำลังบันทึกร่าง..." : "⏳ กำลังบันทึกและส่งตรวจ...");
       try {
         const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
         const data = await res.json();
         if (handleAuthError(data)) return;
         if (data.status !== "success") throw new Error(data.message);
-        setCloudStatus("✅ เพิ่ม Master สำเร็จ"); await loadFromGoogleSheet();
+        activeDraftId = isDraft ? data.studyId : null;
+        if (!isDraft) localStorage.removeItem(STORAGE_KEY_AUTOSAVE);
+        setCloudStatus(`✅ ${isDraft ? "บันทึกร่าง" : "ส่งตรวจ"}สำเร็จ (${data.studyId})`);
+        await loadFromGoogleSheet();
       } catch (err) { setCloudStatus("❌ " + err.message); }
     }
-    async function deleteMasterData() {
-      if (!authToken || !["OWNER", "APPROVER"].includes(currentUser?.role)) return alert("เฉพาะ OWNER หรือ APPROVER เท่านั้น");
-      const idx = document.getElementById("masterSelect").value;
-      if (idx === "") return alert("กรุณาเลือก Master Data ที่จะลบ");
-      const m = masterList[idx];
-      if (!confirm(`ลบ Master: ${m.Part_No}?`)) return;
-      setCloudStatus("⏳ กำลังลบ Master...");
+
+    async function workflowAction(action, studyId, confirmMsg) {
+      if (!confirm(confirmMsg)) return;
+      setCloudStatus("⏳ กำลังอัปเดตสถานะ...");
       try {
-        const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "delete_master", token: authToken, masterId: m.Master_ID }) });
+        const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action, token: authToken, studyId }) });
         const data = await res.json();
         if (handleAuthError(data)) return;
         if (data.status !== "success") throw new Error(data.message);
-        setCloudStatus("✅ ลบ Master สำเร็จ"); await loadFromGoogleSheet();
-      } catch (err) { setCloudStatus("❌ " + err.message); }
+        setCloudStatus("✅ " + (data.message || "สำเร็จ")); await loadFromGoogleSheet();
+      } catch (err) { alert("❌ " + err.message); setCloudStatus("❌ " + err.message); }
     }
-    async function approveOnlineLog(studyId) {
-      if (!authToken || !["OWNER", "APPROVER"].includes(currentUser?.role)) return alert("ไม่มีสิทธิ์อนุมัติ");
-      if (!confirm(`ยืนยันอนุมัติ (APPROVE) รายการ ${studyId}?`)) return;
-      setCloudStatus("⏳ กำลังอนุมัติ...");
-      try {
-        const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "approve_log", token: authToken, studyId, approvalStatus: "APPROVED" }) });
-        const data = await res.json();
-        if (handleAuthError(data)) return;
-        if (data.status !== "success") throw new Error(data.message);
-        setCloudStatus(`✅ อนุมัติ ${studyId} แล้ว`); await loadFromGoogleSheet();
-      } catch (err) { setCloudStatus("❌ " + err.message); }
-    }
-    async function deleteOnlineLog(studyId) {
-      if (!authToken || !["OWNER", "APPROVER"].includes(currentUser?.role)) return alert("เฉพาะ OWNER หรือ APPROVER เท่านั้น");
-      if (!confirm(`ยืนยันลบรายการ ${studyId}?`)) return;
-      setCloudStatus("⏳ กำลังลบ...");
-      try {
-        const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "delete_log", token: authToken, studyId }) });
-        const data = await res.json();
-        if (handleAuthError(data)) return;
-        if (data.status !== "success") throw new Error(data.message);
-        setCloudStatus(`✅ ลบ ${studyId} สำเร็จ`); await loadFromGoogleSheet();
-      } catch (err) { setCloudStatus("❌ " + err.message); }
-    }
+
     async function clearAllDatabase() {
       if (!authToken || currentUser?.role !== "OWNER") return;
-      const pwd = prompt("⚠️ ยืนยันล้างข้อมูล Studies_Log ทั้งหมด?\nระบบจะส่งไฟล์ Backup ไปที่อีเมล Master Owner ก่อนลบ\n\nกรุณากรอกรหัสผ่าน OWNER เพื่อยืนยัน:");
+      const pwd = prompt("⚠️ ยืนยันล้างข้อมูล Studies_Log ทั้งหมด?\nระบบจะส่งไฟล์ Backup ไปที่อีเมล Master Owner ก่อนลบ\n\nกรุณากรอกรหัสผ่าน OWNER:");
       if (!pwd) return;
       setCloudStatus("⏳ กำลังส่ง Backup และล้างข้อมูล...");
       try {
@@ -440,30 +639,21 @@
         if (handleAuthError(data)) return;
         if (data.status !== "success") throw new Error(data.message);
         alert("✅ " + data.message); await loadFromGoogleSheet();
-      } catch (err) { alert("❌ " + err.message); setCloudStatus("❌ " + err.message); }
+      } catch (err) { alert("❌ " + err.message); }
     }
 
     // --- User Management (OWNER Only) ---
-    function openUserModal() {
-      if (!authToken || currentUser?.role !== "OWNER") return;
-      document.getElementById("userModalMsg").textContent = "";
-      document.getElementById("userModal").classList.add("open");
-      loadUsersList();
-    }
-    function closeUserModal() { document.getElementById("userModal").classList.remove("open"); }
+    function openUserModal() { if (authToken && currentUser?.role === "OWNER") { document.getElementById("userModalMsg").textContent = ""; document.getElementById("userModal").classList.add("open"); loadUsersList(); } }
     async function loadUsersList() {
-      const tbody = document.getElementById("userTableBody");
-      tbody.innerHTML = `<tr><td colspan="4">⏳ กำลังโหลดรายชื่อ...</td></tr>`;
+      const tbody = document.getElementById("userTableBody"); tbody.innerHTML = `<tr><td colspan="4">⏳ กำลังโหลด...</td></tr>`;
       try {
         const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "get_users", token: authToken }) });
-        const data = await res.json();
-        if (handleAuthError(data)) return;
-        if (data.status !== "success") throw new Error(data.message);
+        const data = await res.json(); if (handleAuthError(data)) return;
         tbody.innerHTML = data.users.map(u => {
           const em = String(u.email).replace(/'/g, "\\'");
           return `<tr><td>${u.email}</td><td>${u.name}</td><td><strong>${u.role}</strong></td><td style="white-space:nowrap;">
-            <button class="btn-secondary" style="padding:3px 7px; font-size:11.5px;" onclick="changeUserPassword('${em}')">เปลี่ยนรหัส</button>
-            ${u.role !== "OWNER" ? `<button class="btn-secondary" style="padding:3px 7px; font-size:11.5px; color:var(--fail);" onclick="deleteUserByEmail('${em}')">ลบ</button>` : ""}
+            <button class="btn-secondary" style="padding:3px 7px; font-size:11px;" onclick="changeUserPassword('${em}')">เปลี่ยนรหัส</button>
+            ${u.role !== "OWNER" ? `<button class="btn-secondary" style="padding:3px 7px; font-size:11px; color:var(--fail);" onclick="deleteUserByEmail('${em}')">ลบ</button>` : ""}
           </td></tr>`;
         }).join("");
       } catch (err) { tbody.innerHTML = `<tr><td colspan="4" style="color:var(--fail);">${err.message}</td></tr>`; }
@@ -471,141 +661,134 @@
     async function addNewUser() {
       const email = document.getElementById("newUserEmail").value.trim(), name = document.getElementById("newUserName").value.trim();
       const role = document.getElementById("newUserRole").value, password = document.getElementById("newUserPwd").value, msg = document.getElementById("userModalMsg");
-      if (!email || !password) { msg.textContent = "กรุณากรอกอีเมลและรหัสผ่าน"; return; }
-      const btn = document.getElementById("btnAddUser"); btn.disabled = true; msg.textContent = "⏳ กำลังบันทึก...";
+      if (!email || !password) return (msg.textContent = "กรุณากรอกอีเมลและรหัสผ่าน");
+      msg.textContent = "⏳ กำลังบันทึก...";
       try {
         const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "add_user", token: authToken, email, name, role, password }) });
-        const data = await res.json();
-        if (handleAuthError(data)) return;
+        const data = await res.json(); if (handleAuthError(data)) return;
         if (data.status !== "success") throw new Error(data.message);
         document.getElementById("newUserEmail").value = ""; document.getElementById("newUserName").value = ""; document.getElementById("newUserPwd").value = "";
         msg.textContent = "✅ เพิ่มผู้ใช้สำเร็จ"; await loadUsersList();
       } catch (err) { msg.textContent = "❌ " + err.message; }
-      finally { btn.disabled = false; }
     }
     async function changeUserPassword(targetEmail) {
-      const newPassword = prompt(`กรอกรหัสผ่านใหม่สำหรับ ${targetEmail} (เข้ารหัส SHA-256 อัตโนมัติ):`);
-      if (!newPassword) return;
-      const msg = document.getElementById("userModalMsg"); msg.textContent = "⏳ กำลังเปลี่ยนรหัสผ่าน...";
-      try {
-        const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "change_password", token: authToken, targetEmail, newPassword }) });
-        const data = await res.json();
-        if (handleAuthError(data)) return;
-        if (data.status !== "success") throw new Error(data.message);
-        msg.textContent = `✅ เปลี่ยนรหัสผ่านของ ${targetEmail} สำเร็จ`;
-      } catch (err) { msg.textContent = "❌ " + err.message; }
+      const newPassword = prompt(`กรอกรหัสผ่านใหม่สำหรับ ${targetEmail}:`); if (!newPassword) return;
+      const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "change_password", token: authToken, targetEmail, newPassword }) });
+      const data = await res.json(); if (!handleAuthError(data)) document.getElementById("userModalMsg").textContent = data.status === "success" ? "✅ เปลี่ยนรหัสผ่านสำเร็จ" : "❌ " + data.message;
     }
     async function deleteUserByEmail(targetEmail) {
-      if (!confirm(`ยืนยันการลบผู้ใช้ ${targetEmail}?`)) return;
-      const msg = document.getElementById("userModalMsg"); msg.textContent = "⏳ กำลังลบผู้ใช้...";
-      try {
-        const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "delete_user", token: authToken, targetEmail }) });
-        const data = await res.json();
-        if (handleAuthError(data)) return;
-        if (data.status !== "success") throw new Error(data.message);
-        msg.textContent = `✅ ลบ ${targetEmail} สำเร็จ`; await loadUsersList();
-      } catch (err) { msg.textContent = "❌ " + err.message; }
+      if (!confirm(`ลบผู้ใช้ ${targetEmail}?`)) return;
+      const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "delete_user", token: authToken, targetEmail }) });
+      const data = await res.json(); if (!handleAuthError(data) && data.status === "success") await loadUsersList();
     }
 
-    // --- History ---
+    // --- History & PDF Preview ---
     function renderOnlineHistory() {
       const tbody = document.getElementById("historyBody");
       const q = (document.getElementById("searchHistory")?.value || "").trim().toLowerCase();
       const fCust = document.getElementById("filterCustomer")?.value || "", fStat = document.getElementById("filterStatus")?.value || "";
-      const canManage = currentUser && ["OWNER", "APPROVER"].includes(currentUser.role);
+      const role = currentUser?.role || "";
+      const canCheck = ["OWNER", "CHECKER"].includes(role), canApprove = ["OWNER", "APPROVER"].includes(role);
+
       const filtered = onlineLogs.filter(item => {
-        const matchQ = !q || String(item.Part_No || "").toLowerCase().includes(q) || String(item.Characteristic || "").toLowerCase().includes(q) || String(item.Gage_ID || "").toLowerCase().includes(q);
+        const matchQ = !q || String(item.Part_No || "").toLowerCase().includes(q) || String(item.Characteristic || "").toLowerCase().includes(q) || String(item.Gage_ID || "").toLowerCase().includes(q) || String(item.Model || "").toLowerCase().includes(q);
         return matchQ && (!fCust || item.Customer === fCust) && (!fStat || item.Status === fStat);
       });
-      if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="10" style="color:var(--text-muted);">${authToken ? "ไม่พบรายการที่ตรงเงื่อนไข" : "กรุณาเข้าสู่ระบบเพื่อโหลดข้อมูลออนไลน์"}</td></tr>`;
-        return;
-      }
+      if (!filtered.length) { tbody.innerHTML = `<tr><td colspan="10" style="color:var(--text-muted);">${authToken ? "ไม่พบรายการ" : "กรุณาเข้าสู่ระบบ"}</td></tr>`; return; }
+
       tbody.innerHTML = filtered.map(item => {
-        const cls = item.Status === "PASS" ? "pass" : (item.Status === "MARGINAL" ? "warn" : "fail");
-        const appStat = item.Approval_Status || "PENDING", appCls = appStat === "APPROVED" ? "pass" : "warn";
-        const sv = Number(item.Pct_GRR_SV), tol = item.Pct_GRR_Tol !== "" && item.Pct_GRR_Tol != null ? Number(item.Pct_GRR_Tol).toFixed(2) + "%" : "N/A";
+        const cls = item.Status === "PASS" ? "pass" : (item.Status === "MARGINAL" || item.Status === "DRAFT" ? "warn" : "fail");
+        const appStat = item.Approval_Status || "PENDING_CHECK";
+        const appCls = appStat === "APPROVED" ? "pass" : "warn";
+        const sv = item.Pct_GRR_SV !== "" && item.Pct_GRR_SV != null ? Number(item.Pct_GRR_SV).toFixed(2) + "%" : "-";
+        const tol = item.Pct_GRR_Tol !== "" && item.Pct_GRR_Tol != null ? Number(item.Pct_GRR_Tol).toFixed(2) + "%" : "-";
         const sid = String(item.Study_ID || "").replace(/'/g, "\\'");
         return `<tr>
-          <td>${item.Timestamp || "-"}</td><td>${item.Customer || "-"}</td><td>${item.Part_No || "-"}</td><td>${item.Characteristic || "-"}</td>
-          <td><strong>${!Number.isNaN(sv) ? sv.toFixed(2) + "%" : "-"}</strong></td><td>${tol}</td><td>${item.ndc ?? "-"}</td>
+          <td>${formatTime(item.Timestamp)}</td><td>${item.Customer || "-"} ${item.Model ? `(${item.Model})` : ""}</td><td>${item.Part_No || "-"}</td><td>${item.Characteristic || "-"}</td>
+          <td><strong>${sv}</strong></td><td>${tol}</td><td>${item.ndc || "-"}</td>
           <td class="${cls}"><strong>${item.Status || "-"}</strong></td><td class="${appCls}"><strong>${appStat}</strong></td>
           <td style="white-space:nowrap;">
-            <button class="btn-secondary" style="padding:3px 7px; font-size:11.5px;" onclick="loadOnlineItem('${sid}')">เปิดดู</button>
-            ${canManage && appStat !== "APPROVED" ? `<button class="btn-cloud" style="padding:3px 7px; font-size:11.5px;" onclick="approveOnlineLog('${sid}')">อนุมัติ</button>` : ""}
-            ${canManage ? `<button class="btn-secondary" style="padding:3px 7px; font-size:11.5px; color:var(--fail);" onclick="deleteOnlineLog('${sid}')">ลบ</button>` : ""}
+            <button class="btn-secondary" style="padding:3px 6px; font-size:11px;" onclick="loadOnlineItem('${sid}', false)">${appStat === "DRAFT" ? "ทำต่อ" : "เปิดดู"}</button>
+            ${appStat !== "DRAFT" ? `<button class="btn-secondary" style="padding:3px 6px; font-size:11px;" onclick="loadOnlineItem('${sid}', true)">PDF/พิมพ์</button>` : ""}
+            ${canCheck && appStat === "PENDING_CHECK" ? `<button class="btn-primary" style="padding:3px 6px; font-size:11px;" onclick="workflowAction('check_log','${sid}','ยืนยันตรวจสอบ (CHECKED) รายการ ${sid}?')">ตรวจ</button>` : ""}
+            ${canApprove && appStat === "CHECKED" ? `<button class="btn-cloud" style="padding:3px 6px; font-size:11px;" onclick="workflowAction('approve_log','${sid}','ยืนยันอนุมัติ (APPROVED) รายการ ${sid}?')">อนุมัติ</button>` : ""}
+            ${canApprove ? `<button class="btn-secondary" style="padding:3px 6px; font-size:11px; color:var(--fail);" onclick="workflowAction('delete_log','${sid}','ยืนยันลบรายการ ${sid}?')">ลบ</button>` : ""}
           </td></tr>`;
       }).join("");
     }
-    function loadOnlineItem(studyId) {
+
+    function loadOnlineItem(studyId, triggerPrint) {
       const item = onlineLogs.find(x => String(x.Study_ID) === String(studyId));
       if (!item) return;
-      document.getElementById("customer").value = item.Customer || "FORD"; document.getElementById("partNo").value = item.Part_No || "";
-      document.getElementById("charName").value = item.Characteristic || ""; document.getElementById("gageId").value = item.Gage_ID || "";
-      document.getElementById("lsl").value = item.LSL ?? ""; document.getElementById("usl").value = item.USL ?? "";
+      activeDraftId = item.Approval_Status === "DRAFT" ? item.Study_ID : null;
+      document.getElementById("customer").value = item.Customer || "FORD";
+      document.getElementById("modelName").value = item.Model || "";
+      document.getElementById("partNo").value = item.Part_No || "";
+      document.getElementById("charName").value = item.Characteristic || "";
+      document.getElementById("gageId").value = item.Gage_ID || "";
+      document.getElementById("lsl").value = item.LSL ?? "";
+      document.getElementById("usl").value = item.USL ?? "";
       document.getElementById("printDocId").textContent = item.Study_ID || "-";
       document.getElementById("signPrepared").textContent = item.Prepared_By || "-";
+      document.getElementById("signChecked").textContent = item.Checked_By && item.Checked_By !== "-" ? item.Checked_By : "Pending Check";
       document.getElementById("signApproved").textContent = item.Approved_By && item.Approved_By !== "-" ? `${item.Approved_By} (${item.Approval_Status})` : "Pending Approval";
+      try {
+        const apps = typeof item.Appraisers_JSON === "string" ? JSON.parse(item.Appraisers_JSON) : item.Appraisers_JSON;
+        if (Array.isArray(apps)) {
+          document.getElementById("appNameA").value = apps[0] || "Appraiser A";
+          document.getElementById("appNameB").value = apps[1] || "Appraiser B";
+          document.getElementById("appNameC").value = apps[2] || "Appraiser C";
+          updateAppraiserHeaders();
+        }
+      } catch (e) {}
       try {
         const raw = typeof item.Raw_Data_JSON === "string" ? JSON.parse(item.Raw_Data_JSON) : item.Raw_Data_JSON;
         if (Array.isArray(raw)) for (let p = 0; p < PARTS; p++) for (let a = 0; a < APPRAISERS; a++) for (let t = 0; t < TRIALS; t++) document.getElementById(`cell_${p}_${a}_${t}`).value = raw[p]?.[a]?.[t] ?? "";
       } catch (e) {}
-      calculateGRR(); window.scrollTo({ top: 0, behavior: "smooth" });
+      const { filled } = getRawMatrixAndCount();
+      if (filled === 90) {
+        calculateGRR();
+        if (triggerPrint) setTimeout(() => window.print(), 250);
+      } else {
+        document.getElementById("resultCard").style.display = "none";
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    // --- Theme, Table & Excel ---
-    function applySavedTheme() {
-      const isLight = localStorage.getItem(STORAGE_KEY_THEME) === "light";
-      document.body.classList.toggle("light-mode", isLight);
-      document.getElementById("themeBtn").textContent = isLight ? "โหมดมืด" : "โหมดสว่าง";
-    }
-    function toggleTheme() {
-      const isLight = document.body.classList.toggle("light-mode");
-      localStorage.setItem(STORAGE_KEY_THEME, isLight ? "light" : "dark");
-      document.getElementById("themeBtn").textContent = isLight ? "โหมดมืด" : "โหมดสว่าง";
-      if (lastReportData) { drawChart(lastReportData.pctSV_GRR, lastReportData.pctSV_Rep, lastReportData.pctSV_Reprod, lastReportData.pctSV_Part); drawMSACharts(lastReportData.rawMatrix); }
-    }
+    // --- Theme, Table, Excel & ANOVA ---
+    function applySavedTheme() { const l = localStorage.getItem(STORAGE_KEY_THEME) === "light"; document.body.classList.toggle("light-mode", l); document.getElementById("themeBtn").textContent = l ? "โหมดมืด" : "โหมดสว่าง"; }
+    function toggleTheme() { const l = document.body.classList.toggle("light-mode"); localStorage.setItem(STORAGE_KEY_THEME, l ? "light" : "dark"); document.getElementById("themeBtn").textContent = l ? "โหมดมืด" : "โหมดสว่าง"; if (lastReportData) { drawChart(lastReportData.pctSV_GRR, lastReportData.pctSV_Rep, lastReportData.pctSV_Reprod, lastReportData.pctSV_Part); drawMSACharts(lastReportData.rawMatrix); } }
     function buildTable() {
       let html = "";
       for (let p = 0; p < PARTS; p++) {
         html += `<tr><td><strong>#${p + 1}</strong></td>`;
-        for (let a = 0; a < APPRAISERS; a++) for (let t = 0; t < TRIALS; t++) html += `<td><input type="number" step="any" id="cell_${p}_${a}_${t}" onpaste="handleCellPaste(event, ${p}, ${a * TRIALS + t})" /></td>`;
+        for (let a = 0; a < APPRAISERS; a++) for (let t = 0; t < TRIALS; t++)
+          html += `<td><input type="number" step="any" id="cell_${p}_${a}_${t}" oninput="autoSaveLocal()" onpaste="handleCellPaste(event, ${p}, ${a * TRIALS + t})" /></td>`;
         html += "</tr>";
       }
       document.getElementById("inputBody").innerHTML = html;
     }
-    function parseMatrixText(text) {
-      return text.trim().split(/\r?\n/).map(r => r.trim()).filter(Boolean).map(l => l.split(/\t|,|\s{2,}/).map(v => parseFloat(v.trim())).filter(v => !Number.isNaN(v)));
-    }
+    function parseMatrixText(text) { return text.trim().split(/\r?\n/).map(r => r.trim()).filter(Boolean).map(l => l.split(/\t|,|\s{2,}/).map(v => parseFloat(v.trim())).filter(v => !Number.isNaN(v))); }
     function applyMatrixToTable(matrix, startP = 0, startCol = 0) {
-      for (let r = 0; r < matrix.length && startP + r < PARTS; r++)
-        for (let c = 0; c < matrix[r].length && startCol + c < APPRAISERS * TRIALS; c++) {
-          const col = startCol + c;
-          document.getElementById(`cell_${startP + r}_${Math.floor(col / TRIALS)}_${col % TRIALS}`).value = matrix[r][c];
-        }
+      for (let r = 0; r < matrix.length && startP + r < PARTS; r++) for (let c = 0; c < matrix[r].length && startCol + c < APPRAISERS * TRIALS; c++) {
+        const col = startCol + c; document.getElementById(`cell_${startP + r}_${Math.floor(col / TRIALS)}_${col % TRIALS}`).value = matrix[r][c];
+      }
+      autoSaveLocal();
     }
-    function handleCellPaste(e, startP, startCol) {
-      const m = parseMatrixText((e.clipboardData || window.clipboardData).getData("text"));
-      if (m.length > 1 || (m[0] && m[0].length > 1)) { e.preventDefault(); applyMatrixToTable(m, startP, startCol); }
-    }
+    function handleCellPaste(e, startP, startCol) { const m = parseMatrixText((e.clipboardData || window.clipboardData).getData("text")); if (m.length > 1 || (m[0] && m[0].length > 1)) { e.preventDefault(); applyMatrixToTable(m, startP, startCol); } }
     function openPasteModal() { document.getElementById("excelPasteArea").value = ""; document.getElementById("pasteModal").classList.add("open"); }
-    function closePasteModal() { document.getElementById("pasteModal").classList.remove("open"); }
-    function applyExcelPaste() {
-      const m = parseMatrixText(document.getElementById("excelPasteArea").value);
-      if (!m.length) return alert("ไม่พบข้อมูลตัวเลข");
-      applyMatrixToTable(m, 0, 0); closePasteModal();
-    }
+    function applyExcelPaste() { const m = parseMatrixText(document.getElementById("excelPasteArea").value); if (!m.length) return alert("ไม่พบข้อมูลตัวเลข"); applyMatrixToTable(m, 0, 0); closeModal("pasteModal"); }
     function fillSampleData() {
       const off = [-0.35, -0.25, -0.15, -0.08, -0.02, 0.03, 0.09, 0.16, 0.26, 0.36], bias = [-0.01, 0.005, 0.01];
       for (let p = 0; p < PARTS; p++) for (let a = 0; a < APPRAISERS; a++) for (let t = 0; t < TRIALS; t++) document.getElementById(`cell_${p}_${a}_${t}`).value = (10 + off[p] + bias[a] + Math.sin(p * 7 + a * 3 + t * 5) * 0.012).toFixed(3);
-      calculateGRR();
+      autoSaveLocal(); calculateGRR();
     }
     function clearData() {
+      activeDraftId = null; localStorage.removeItem(STORAGE_KEY_AUTOSAVE);
       for (let p = 0; p < PARTS; p++) for (let a = 0; a < APPRAISERS; a++) for (let t = 0; t < TRIALS; t++) document.getElementById(`cell_${p}_${a}_${t}`).value = "";
-      document.getElementById("resultCard").style.display = "none"; lastReportData = null;
+      document.getElementById("resultCard").style.display = "none"; document.getElementById("draftBanner").textContent = ""; lastReportData = null; getRawMatrixAndCount();
     }
 
-    // --- ANOVA ---
     function betacf(a, b, x) {
       let qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap;
       if (Math.abs(d) < 1e-30) d = 1e-30; d = 1 / d; let h = d;
@@ -631,20 +814,14 @@
       const ib = x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b;
       return Math.min(1, Math.max(0, 1 - ib));
     }
+
     function calculateGRR() {
-      const y = []; let sumAll = 0, count = 0;
-      for (let p = 0; p < PARTS; p++) {
-        y[p] = [];
-        for (let a = 0; a < APPRAISERS; a++) {
-          y[p][a] = [];
-          for (let t = 0; t < TRIALS; t++) {
-            const v = parseFloat(document.getElementById(`cell_${p}_${a}_${t}`).value);
-            if (Number.isNaN(v)) return alert(`กรุณากรอกค่าให้ครบ (Part #${p + 1}, App ${String.fromCharCode(65 + a)}, T${t + 1})`);
-            y[p][a][t] = v; sumAll += v; count++;
-          }
-        }
-      }
-      const grandMean = sumAll / count, partMeans = Array(PARTS).fill(0), appMeans = Array(APPRAISERS).fill(0);
+      const { y, filled } = getRawMatrixAndCount();
+      if (filled < 90) return alert(`กรอกข้อมูลยังไม่ครบ (${filled}/90 ช่อง) — หากยังไม่เสร็จสามารถกด "บันทึกร่าง (Draft)" ไว้ก่อนได้ครับ`);
+
+      let sumAll = 0;
+      for (let p = 0; p < PARTS; p++) for (let a = 0; a < APPRAISERS; a++) for (let t = 0; t < TRIALS; t++) sumAll += y[p][a][t];
+      const grandMean = sumAll / 90, partMeans = Array(PARTS).fill(0), appMeans = Array(APPRAISERS).fill(0);
       const cellMeans = Array.from({ length: PARTS }, () => Array(APPRAISERS).fill(0));
       for (let p = 0; p < PARTS; p++) {
         for (let a = 0; a < APPRAISERS; a++) {
@@ -688,14 +865,16 @@
       if (primaryPct <= 10 && ndc >= 5) { statusText = "PASS (<= 10% และ ndc >= 5)"; statusCode = "PASS"; statusClass = "pass"; }
       else if (primaryPct <= 30) { statusText = "MARGINAL (10%–30%)"; statusCode = "MARGINAL"; statusClass = "warn"; }
 
-      const customer = document.getElementById("customer").value, partNo = document.getElementById("partNo").value || "-";
-      const charName = document.getElementById("charName").value || "-", gageId = document.getElementById("gageId").value || "-";
+      const customer = document.getElementById("customer").value, model = document.getElementById("modelName").value || "-";
+      const partNo = document.getElementById("partNo").value || "-", charName = document.getElementById("charName").value || "-", gageId = document.getElementById("gageId").value || "-";
+      const apps = [document.getElementById("appNameA").value, document.getElementById("appNameB").value, document.getElementById("appNameC").value];
       const nowStr = new Date().toLocaleString("th-TH");
 
       document.getElementById("resultCard").style.display = "block";
       document.getElementById("printDate").textContent = nowStr;
       if (document.getElementById("signPrepared").textContent === "-") document.getElementById("signPrepared").textContent = currentUser ? currentUser.name : "Guest";
-      document.getElementById("studyMetaLine").textContent = `ลูกค้า: ${customer} | Part: ${partNo} | หัวข้อ: ${charName} | Gage: ${gageId} | Spec: ${lsl} - ${usl}`;
+      document.getElementById("studyMetaLine").textContent = `ลูกค้า: ${customer} | Model: ${model} | Part: ${partNo} | หัวข้อ: ${charName} | Gage: ${gageId} | Spec: ${lsl} - ${usl}`;
+      document.getElementById("appraiserMetaLine").textContent = `ผู้วัด (Appraisers): A = ${apps[0]} | B = ${apps[1]} | C = ${apps[2]}`;
       const banner = document.getElementById("statusBanner");
       banner.className = statusClass; banner.textContent = `สถานะ (${customer}): ${statusText} ${pooled ? "[Pooled]" : "[Unpooled]"}`;
 
@@ -713,7 +892,7 @@
         <tr><td>Equipment (Repeatability)</td><td>${dfEquip}</td><td>${ssEquip.toFixed(5)}</td><td>${msEquip.toFixed(5)}</td><td>-</td><td>-</td><td>${pctSV_Rep.toFixed(2)}%</td><td>${pctTol_Rep !== null ? pctTol_Rep.toFixed(2) + "%" : "-"}</td></tr>
         <tr><td><strong>Total Gage R&amp;R</strong></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td><strong>${pctSV_GRR.toFixed(2)}%</strong></td><td><strong>${pctTol_GRR !== null ? pctTol_GRR.toFixed(2) + "%" : "-"}</strong></td></tr>`;
 
-      lastReportData = { timestamp: nowStr, customer, partNo, charName, gageId, usl, lsl, pctSV_GRR, pctTol_GRR, pctSV_Rep, pctSV_Reprod, pctSV_Part, ndc, statusCode, rawMatrix: y };
+      lastReportData = { timestamp: nowStr, customer, model, partNo, charName, gageId, usl, lsl, pctSV_GRR, pctTol_GRR, pctSV_Rep, pctSV_Reprod, pctSV_Part, ndc, statusCode, rawMatrix: y };
       drawChart(pctSV_GRR, pctSV_Rep, pctSV_Reprod, pctSV_Part);
       drawMSACharts(y);
     }
@@ -722,8 +901,8 @@
       if (!lastReportData) return alert("กรุณากดคำนวณก่อน");
       const d = lastReportData;
       const lines = [
-        ["Timestamp", "Customer", "Part No", "Characteristic", "Gage ID", "LSL", "USL", "%GR&R (%SV)", "%GR&R (%Tol)", "ndc", "Status"],
-        [d.timestamp, d.customer, d.partNo, d.charName, d.gageId, d.lsl, d.usl, d.pctSV_GRR.toFixed(2), d.pctTol_GRR !== null ? d.pctTol_GRR.toFixed(2) : "", d.ndc, d.statusCode],
+        ["Timestamp", "Customer", "Model", "Part No", "Characteristic", "Gage ID", "LSL", "USL", "%GR&R (%SV)", "%GR&R (%Tol)", "ndc", "Status"],
+        [d.timestamp, d.customer, d.model, d.partNo, d.charName, d.gageId, d.lsl, d.usl, d.pctSV_GRR.toFixed(2), d.pctTol_GRR !== null ? d.pctTol_GRR.toFixed(2) : "", d.ndc, d.statusCode],
         [], ["Part", "Appraiser", "Trial", "Measurement"]
       ];
       for (let p = 0; p < PARTS; p++) for (let a = 0; a < APPRAISERS; a++) for (let t = 0; t < TRIALS; t++) lines.push([p + 1, String.fromCharCode(65 + a), t + 1, d.rawMatrix[p][a][t]]);
@@ -731,18 +910,17 @@
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `GRR_${d.partNo}_${d.customer}.csv`; a.click();
     }
 
-    // --- Charts ---
     function drawChart(grr, rep, reprod, part) {
       const st = getComputedStyle(document.body), txt = st.getPropertyValue("--text-strong").trim() || "#f8fafc", muted = st.getPropertyValue("--text-muted").trim() || "#94a3b8";
       const c = document.getElementById("barChart"), ctx = c.getContext("2d"); ctx.clearRect(0, 0, c.width, c.height);
       const items = [{ l: "Total GR&R", v: grr, c: "#0284c7" }, { l: "Repeatability", v: rep, c: "#6366f1" }, { l: "Reproducibility", v: reprod, c: "#d97706" }, { l: "Part-to-Part", v: part, c: "#059669" }];
-      ctx.fillStyle = txt; ctx.font = "bold 13px sans-serif"; ctx.fillText("%Study Variation Comparison", 24, 24);
+      ctx.fillStyle = txt; ctx.font = "bold 13px sans-serif"; ctx.fillText("%Study Variation Comparison", 24, 22);
       const maxV = Math.max(100, ...items.map(i => i.v));
       items.forEach((it, idx) => {
-        const h = Math.min(150, (it.v / maxV) * 150), x = 105 + idx * 205, y = 195 - h;
+        const h = Math.min(145, (it.v / maxV) * 145), x = 105 + idx * 205, y = 188 - h;
         ctx.fillStyle = it.c; ctx.fillRect(x, y, 95, h);
-        ctx.fillStyle = txt; ctx.font = "bold 12px sans-serif"; ctx.fillText(`${it.v.toFixed(1)}%`, x + 22, y - 8);
-        ctx.fillStyle = muted; ctx.font = "12px sans-serif"; ctx.fillText(it.l, x + 2, 215);
+        ctx.fillStyle = txt; ctx.font = "bold 12px sans-serif"; ctx.fillText(`${it.v.toFixed(1)}%`, x + 22, y - 7);
+        ctx.fillStyle = muted; ctx.font = "12px sans-serif"; ctx.fillText(it.l, x + 2, 208);
       });
     }
     function drawMSACharts(y) {
@@ -760,10 +938,10 @@
     function drawControlChart(id, title, pts, cl, ucl, lcl, color) {
       const st = getComputedStyle(document.body), txt = st.getPropertyValue("--text-strong").trim() || "#f8fafc", muted = st.getPropertyValue("--text-muted").trim() || "#94a3b8";
       const c = document.getElementById(id), ctx = c.getContext("2d"); ctx.clearRect(0, 0, c.width, c.height);
-      const pad = { t: 30, r: 62, b: 26, l: 46 }, w = c.width - pad.l - pad.r, h = c.height - pad.t - pad.b;
+      const pad = { t: 28, r: 62, b: 24, l: 44 }, w = c.width - pad.l - pad.r, h = c.height - pad.t - pad.b;
       const minV = Math.min(...pts, lcl, cl), maxV = Math.max(...pts, ucl, cl), span = (maxV - minV) || 1;
       const getY = v => pad.t + h - ((v - minV) / span) * h, getX = i => pad.l + (i / (pts.length - 1)) * w;
-      ctx.fillStyle = txt; ctx.font = "bold 12px sans-serif"; ctx.fillText(title, pad.l, 18);
+      ctx.fillStyle = txt; ctx.font = "bold 12px sans-serif"; ctx.fillText(title, pad.l, 16);
       ctx.strokeStyle = muted; ctx.setLineDash([2, 4]);
       [10, 20].forEach(i => { const x = (getX(i - 1) + getX(i)) / 2; ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + h); ctx.stroke(); });
       const ref = (v, l, col, d) => { const y = getY(v); ctx.strokeStyle = col; ctx.setLineDash(d); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + w, y); ctx.stroke(); ctx.fillStyle = col; ctx.font = "10px sans-serif"; ctx.fillText(`${l}:${v.toFixed(3)}`, pad.l + w + 4, y + 3); };
@@ -772,17 +950,17 @@
       for (let a = 0; a < APPRAISERS; a++) {
         ctx.beginPath();
         for (let p = 0; p < PARTS; p++) { const i = a * PARTS + p; p === 0 ? ctx.moveTo(getX(i), getY(pts[i])) : ctx.lineTo(getX(i), getY(pts[i])); }
-        ctx.stroke(); ctx.fillStyle = muted; ctx.font = "11px sans-serif"; ctx.fillText(`App ${String.fromCharCode(65 + a)}`, getX(a * PARTS + 4), c.height - 8);
+        ctx.stroke(); ctx.fillStyle = muted; ctx.font = "11px sans-serif"; ctx.fillText(`App ${String.fromCharCode(65 + a)}`, getX(a * PARTS + 4), c.height - 6);
       }
       pts.forEach((v, i) => { ctx.fillStyle = (v > ucl || v < lcl) ? "#ef4444" : color; ctx.beginPath(); ctx.arc(getX(i), getY(v), 3, 0, Math.PI * 2); ctx.fill(); });
     }
     function drawInteractionChart(id, cm) {
       const st = getComputedStyle(document.body), txt = st.getPropertyValue("--text-strong").trim() || "#f8fafc", muted = st.getPropertyValue("--text-muted").trim() || "#94a3b8";
       const c = document.getElementById(id), ctx = c.getContext("2d"); ctx.clearRect(0, 0, c.width, c.height);
-      const pad = { t: 30, r: 90, b: 28, l: 55 }, w = c.width - pad.l - pad.r, h = c.height - pad.t - pad.b;
+      const pad = { t: 28, r: 90, b: 26, l: 55 }, w = c.width - pad.l - pad.r, h = c.height - pad.t - pad.b;
       const flat = cm.flat(), minV = Math.min(...flat), maxV = Math.max(...flat), span = (maxV - minV) || 1;
       const getY = v => pad.t + h - ((v - minV) / span) * h, getX = p => pad.l + (p / (PARTS - 1)) * w;
-      ctx.fillStyle = txt; ctx.font = "bold 12px sans-serif"; ctx.fillText("Part × Appraiser Interaction Plot (Reproducibility)", pad.l, 18);
+      ctx.fillStyle = txt; ctx.font = "bold 12px sans-serif"; ctx.fillText("Part × Appraiser Interaction Plot (Reproducibility)", pad.l, 16);
       const cols = ["#38bdf8", "#f59e0b", "#10b981"];
       for (let a = 0; a < APPRAISERS; a++) {
         ctx.strokeStyle = cols[a]; ctx.lineWidth = 2; ctx.beginPath();
@@ -790,13 +968,13 @@
         ctx.stroke(); ctx.fillStyle = cols[a]; ctx.font = "bold 11px sans-serif"; ctx.fillText(`— App ${String.fromCharCode(65 + a)}`, pad.l + w + 12, pad.t + 16 + a * 18);
       }
       ctx.fillStyle = muted; ctx.font = "11px sans-serif";
-      for (let p = 0; p < PARTS; p++) ctx.fillText(`P${p + 1}`, getX(p) - 6, c.height - 8);
+      for (let p = 0; p < PARTS; p++) ctx.fillText(`P${p + 1}`, getX(p) - 6, c.height - 6);
     }
 
     applySavedTheme();
     loadSavedUser();
     buildTable();
-    fillSampleData();
+    if (!restoreAutoSave()) fillSampleData();
     loadFromGoogleSheet();
   </script>
 </body>
