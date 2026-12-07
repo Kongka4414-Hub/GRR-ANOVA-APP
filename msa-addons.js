@@ -126,13 +126,22 @@
     drawKappaCharts();
   };
 
-  const origCalcAnova = window.calculateANOVA;
+  cconst origCalcAnova = window.calculateANOVA;
   window.calculateANOVA = function () {
     const wrap = document.getElementById("kappaChartsWrap");
     if (wrap) wrap.style.display = "none";
+    const aWrap = document.getElementById("anovaChartsWrap");
+    if (aWrap && !document.getElementById("rChart")) {
+      aWrap.innerHTML =
+        '<canvas id="barChart" width="960" height="230"></canvas>' +
+        '<div class="charts-grid">' +
+          '<canvas id="rChart" width="540" height="230"></canvas>' +
+          '<canvas id="xbarChart" width="540" height="230"></canvas>' +
+        '</div>' +
+        '<canvas id="interChart" width="960" height="230"></canvas>';
+    }
     origCalcAnova();
   };
-
   const origSwitch = window.switchModule;
   window.switchModule = function (mod) {
     origSwitch(mod);
