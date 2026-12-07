@@ -1,8 +1,45 @@
 // ==========================================
-// msa-addons.js (v3) — กราฟ Kappa 2 ตัว + ล้างตาราง Kappa + ปุ่มตีกลับ/ลบรายแถว + Export CSV
+// msa-addons.js (v4) — ซ่อมกราฟ ANOVA + กราฟ Kappa 2 ตัว + ล้างตาราง + ปุ่มตีกลับ/ลบ + Export CSV
 // ==========================================
 (function () {
-  // 1) เพิ่มปุ่ม "ส่งออก CSV" ข้างปุ่มล้างตาราง
+  // 1) ซ่อมกล่องกราฟ ANOVA อัตโนมัติหาก rChart / xbarChart / interChart หายไปจาก index.html
+  function ensureAnovaChartsContainer() {
+    const aWrap = document.getElementById("anovaChartsWrap");
+    if (!aWrap) return;
+    if (!document.getElementById("rChart") || !document.getElementById("xbarChart") || !document.getElementById("interChart")) {
+      aWrap.innerHTML =
+        '<canvas id="barChart" width="960" height="230"></canvas>' +
+        '<div class="charts-grid">' +
+          '<canvas id="rChart" width="540" height="230"></canvas>' +
+          '<canvas id="xbarChart" width="540" height="230"></canvas>' +
+        '</div>' +
+        '<canvas id="interChart" width="960" height="230"></canvas>';
+    }
+  }
+
+  // 2) สร้างกล่องกราฟ Kappa อัตโนมัติ
+  function ensureKappaChartsContainer() {
+    let wrap = document.getElementById("kappaChartsWrap");
+    if (!wrap) {
+      const aWrap = document.getElementById("anovaChartsWrap");
+      if (!aWrap) return null;
+      wrap = document.createElement("div");
+      wrap.id = "kappaChartsWrap";
+      wrap.className = "charts-grid";
+      wrap.style.display = "none";
+      wrap.innerHTML =
+        '<canvas id="kappaAgreeChart" width="540" height="230"></canvas>' +
+        '<canvas id="kappaValChart" width="540" height="230"></canvas>';
+      aWrap.insertAdjacentElement("afterend", wrap);
+    }
+    return wrap;
+  }
+
+  // เรียกเตรียมกล่องกราฟทันทีที่โหลดสคริปต์
+  ensureAnovaChartsContainer();
+  ensureKappaChartsContainer();
+
+  // 3) เพิ่มปุ่ม "ส่งออก CSV" ข้างปุ่มล้างตาราง
   const clearBtn = document.querySelector('button[onclick="clearCurrentTable()"]');
   if (clearBtn && !document.getElementById("btnExportCSV")) {
     const csvBtn = document.createElement("button");
@@ -13,25 +50,7 @@
     clearBtn.insertAdjacentElement("afterend", csvBtn);
   }
 
-  // 2) สร้างกล่องกราฟ Kappa อัตโนมัติ (ไม่ต้องแก้ index.html)
-  function ensureKappaChartsContainer() {
-    let wrap = document.getElementById("kappaChartsWrap");
-    if (!wrap) {
-      const anovaWrap = document.getElementById("anovaChartsWrap");
-      if (!anovaWrap) return null;
-      wrap = document.createElement("div");
-      wrap.id = "kappaChartsWrap";
-      wrap.className = "charts-grid";
-      wrap.style.display = "none";
-      wrap.innerHTML =
-        '<canvas id="kappaAgreeChart" width="540" height="230"></canvas>' +
-        '<canvas id="kappaValChart" width="540" height="230"></canvas>';
-      anovaWrap.insertAdjacentElement("afterend", wrap);
-    }
-    return wrap;
-  }
-
-  // 3) วาดกราฟ Kappa 2 ตัว
+  // 4) วาดกราฟ Kappa 2 ตัว
   function drawKappaCharts() {
     const wrap = ensureKappaChartsContainer();
     if (!wrap) return;
@@ -119,29 +138,21 @@
     });
   }
 
-  // 4) เชื่อมฟังก์ชันคำนวณ สลับแท็บ เปลี่ยนธีม และล้างตาราง
+  // 5) เชื่อมฟังก์ชันคำนวณ สลับแท็บ เปลี่ยนธีม และล้างตาราง
   const origCalcKappa = window.calculateKappa;
   window.calculateKappa = function () {
     origCalcKappa();
     drawKappaCharts();
   };
 
-  cconst origCalcAnova = window.calculateANOVA;
+  const origCalcAnova = window.calculateANOVA;
   window.calculateANOVA = function () {
     const wrap = document.getElementById("kappaChartsWrap");
     if (wrap) wrap.style.display = "none";
-    const aWrap = document.getElementById("anovaChartsWrap");
-    if (aWrap && !document.getElementById("rChart")) {
-      aWrap.innerHTML =
-        '<canvas id="barChart" width="960" height="230"></canvas>' +
-        '<div class="charts-grid">' +
-          '<canvas id="rChart" width="540" height="230"></canvas>' +
-          '<canvas id="xbarChart" width="540" height="230"></canvas>' +
-        '</div>' +
-        '<canvas id="interChart" width="960" height="230"></canvas>';
-    }
+    ensureAnovaChartsContainer();
     origCalcAnova();
   };
+
   const origSwitch = window.switchModule;
   window.switchModule = function (mod) {
     origSwitch(mod);
@@ -157,7 +168,6 @@
     }
   };
 
-  // แก้ปุ่มล้างตารางให้รองรับทั้ง ANOVA และ KAPPA
   window.clearCurrentTable = function () {
     activeDraftId = null;
     lastResult = null;
@@ -181,7 +191,7 @@
     }
   };
 
-  // 5) เพิ่มปุ่ม "ตีกลับ" และ "ลบ" ในตาราง Studies Log
+  // 6) เพิ่มปุ่ม "ตีกลับ" และ "ลบ" ในตาราง Studies Log
   const origRenderHist = window.renderOnlineHistory;
   window.renderOnlineHistory = function () {
     origRenderHist();
@@ -217,7 +227,7 @@
     });
   };
 
-  // 6) ส่งออก CSV (รองรับทั้ง ANOVA และ KAPPA)
+  // 7) ส่งออก CSV (รองรับทั้ง ANOVA และ KAPPA)
   window.exportMSACSV = function () {
     if (!lastResult) return alert("กรุณากดคำนวณผล MSA ก่อนส่งออก CSV");
     const sup = document.getElementById("supplierCode").value || "-";
