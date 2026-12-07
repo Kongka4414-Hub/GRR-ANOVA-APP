@@ -288,7 +288,7 @@
         <strong style="font-size:16px; color:var(--accent);">จัดการผู้ใช้ระบบ &amp; สิทธิ์ตามบริษัท</strong>
         <button class="btn-secondary" style="padding:4px 10px;" onclick="closeModal('userModal')">ปิด</button>
       </div>
-      <div class="grid-top" style="margin-top:10px;">
+        <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; margin-top:10px;">
         <div><label>Username (สำหรับ Login)</label><input id="newUserNameLogin" type="text" placeholder="เช่น somchai.k" /></div>
         <div><label>Email (สำหรับแจ้งเตือน)</label><input id="newUserEmail" type="email" placeholder="somchai@company.com" /></div>
         <div><label>ชื่อ-นามสกุล</label><input id="newUserFullName" type="text" placeholder="สมชาย เก่งงาน" /></div>
@@ -728,17 +728,20 @@
         const isOwner = currentUser.role === "OWNER";
         tbody.innerHTML = data.users.map(u => {
           const uname = String(u.username || "").replace(/'/g, "\\'");
-          const safeName = /^[a-f0-9]{64}$/i.test(String(u.name || "")) ? "-" : (u.name || "-");
-          const canEditTarget = isOwner || !isGlobalAdminRole(u.role);
+          const isHash = s => /^[a-f0-9]{64}$/i.test(String(s || ""));
+          const safeEmail = isHash(u.email) ? "-" : (u.email || "-");
+          const safeName = (isHash(u.name) || /^(true|false)$/i.test(String(u.name || ""))) ? "-" : (u.name || "-");
+          const safeRole = /^(OWNER|ADMIN|APPROVER|CHECKER|USER)$/i.test(String(u.role || "")) ? String(u.role).toUpperCase() : "USER";
+          const canEditTarget = isOwner || !isGlobalAdminRole(safeRole);
           return `<tr>
             <td><strong>${u.username || "-"}</strong></td>
-            <td>${u.email || "-"}</td>
+            <td>${safeEmail}</td>
             <td>${safeName}</td>
-            <td><strong>${u.role || "USER"}</strong></td>
+            <td><strong>${safeRole}</strong></td>
             <td>${u.supplierCode || "-"}</td>
             <td style="white-space:nowrap;">
               ${canEditTarget ? `<button class="btn-secondary" style="padding:3px 7px; font-size:11px;" onclick="changeUserPassword('${uname}')">เปลี่ยนรหัส</button>` : ""}
-              ${canEditTarget && u.role !== "OWNER" ? `<button class="btn-secondary" style="padding:3px 7px; font-size:11px; color:var(--fail);" onclick="deleteUserByUsername('${uname}')">ลบ</button>` : ""}
+              ${canEditTarget && safeRole !== "OWNER" ? `<button class="btn-secondary" style="padding:3px 7px; font-size:11px; color:var(--fail);" onclick="deleteUserByUsername('${uname}')">ลบ</button>` : ""}
             </td></tr>`;
         }).join("");
       } catch (err) { tbody.innerHTML = `<tr><td colspan="6" style="color:var(--fail);">${err.message}</td></tr>`; }
