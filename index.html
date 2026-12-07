@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ANOVA GR&R Calculator (AIAG MSA)</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #e2e8f0; padding: 24px; }
+    .container { max-width: 1120px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; font-size: 24px; color: #38bdf8; }
+    .sub { color: #94a3b8; margin-bottom: 20px; font-size: 14px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+    .grid-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 4px; }
+    input, select { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 14px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    button { padding: 10px 16px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px; }
+    .btn-primary { background: #0284c7; color: #fff; }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-secondary { background: #334155; color: #e2e8f0; }
+    .btn-secondary:hover { background: #475569; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { border: 1px solid #334155; padding: 6px 8px; text-align: center; }
+    th { background: #0f172a; color: #93c5fd; }
+    td input { padding: 5px 6px; text-align: right; font-size: 13px; }
+    .table-wrap { overflow-x: auto; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 10px; }
+    .kpi { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; }
+    .kpi .title { font-size: 12px; color: #94a3b8; }
+    .kpi .val { font-size: 20px; font-weight: 700; margin-top: 4px; }
+    .pass { color: #4ade80; }
+    .warn { color: #facc15; }
+    .fail { color: #f87171; }
+    canvas { width: 100%; max-height: 280px; background: #0f172a; border-radius: 10px; border: 1px solid #334155; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>ANOVA Gage R&R Calculator</h1>
+    <div class="sub">สำหรับงานตรวจสอบระบบการวัดตามแนวทาง AIAG MSA (รองรับเกณฑ์สำหรับลูกค้า Ford / Isuzu) — 10 ชิ้นงาน × 3 ผู้วัด × 3 รอบ</div>
+
+    <div class="card">
+      <div class="grid-top">
+        <div>
+          <label>ลูกค้า (Customer)</label>
+          <select id="customer">
+            <option value="FORD">FORD</option>
+            <option value="ISUZU">ISUZU</option>
+            <option value="OTHER">OTHER</option>
+          </select>
+        </div>
+        <div>
+          <label>Part No. / ชิ้นงาน</label>
+          <input id="partNo" type="text" value="FRAME-LH-001" />
+        </div>
+        <div>
+          <label>หัวข้อที่วัด (Characteristic)</label>
+          <input id="charName" type="text" value="Hole Position X (mm)" />
+        </div>
+        <div>
+          <label>USL (ค่าสูงสุดที่ยอมรับ)</label>
+          <input id="usl" type="number" step="any" value="10.50" />
+        </div>
+        <div>
+          <label>LSL (ค่าต่ำสุดที่ยอมรับ)</label>
+          <input id="lsl" type="number" step="any" value="9.50" />
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="calculateGRR()">คำนวณ ANOVA GR&R</button>
+        <button class="btn-secondary" onclick="fillSampleData()">เติมข้อมูลตัวอย่าง</button>
+        <button class="btn-secondary" onclick="clearData()">ล้างค่าการวัด</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong>ตารางกรอกค่าการวัด (10 Parts × 3 Appraisers × 3 Trials)</strong>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th rowspan="2">Part</th>
+              <th colspan="3">Appraiser A</th>
+              <th colspan="3">Appraiser B</th>
+              <th colspan="3">Appraiser C</th>
+            </tr>
+            <tr>
+              <th>T1</th><th>T2</th><th>T3</th>
+              <th>T1</th><th>T2</th><th>T3</th>
+              <th>T1</th><th>T2</th><th>T3</th>
+            </tr>
+          </thead>
+          <tbody id="inputBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" id="resultCard" style="display:none;">
+      <strong>สรุปผลการวิเคราะห์ ANOVA GR&R</strong>
+      <div id="statusBanner" style="margin-top:8px; font-size:15px; font-weight:700;"></div>
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Source</th>
+              <th>DF</th>
+              <th>SS</th>
+              <th>MS</th>
+              <th>F-value</th>
+              <th>p-value</th>
+              <th>%Study Var (%SV)</th>
+              <th>%Tolerance</th>
+            </tr>
+          </thead>
+          <tbody id="anovaBody"></tbody>
+        </table>
+      </div>
+
+      <canvas id="barChart" width="900" height="260"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const PARTS = 10, APPRAISERS = 3, TRIALS = 3;
+
+    function buildTable() {
+      const tbody = document.getElementById("inputBody");
+      tbody.innerHTML = "";
+      for (let p = 0; p < PARTS; p++) {
+        let row = `<tr><td><strong>#${p + 1}</strong></td>`;
+        for (let a = 0; a < APPRAISERS; a++) {
+          for (let t = 0; t < TRIALS; t++) {
+            row += `<td><input type="number" step="any" id="cell_${p}_${a}_${t}" /></td>`;
+          }
+        }
+        row += "</tr>";
+        tbody.innerHTML += row;
+      }
+    }
+
+    function fillSampleData() {
+      const basePartOffsets = [-0.35, -0.25, -0.15, -0.08, -0.02, 0.03, 0.09, 0.16, 0.26, 0.36];
+      const appBias = [-0.01, 0.005, 0.01];
+      for (let p = 0; p < PARTS; p++) {
+        for (let a = 0; a < APPRAISERS; a++) {
+          for (let t = 0; t < TRIALS; t++) {
+            const noise = Math.sin(p * 7 + a * 3 + t * 5) * 0.012;
+            const val = 10.0 + basePartOffsets[p] + appBias[a] + noise;
+            document.getElementById(`cell_${p}_${a}_${t}`).value = val.toFixed(3);
+          }
+        }
+      }
+      calculateGRR();
+    }
+
+    function clearData() {
+      for (let p = 0; p < PARTS; p++) {
+        for (let a = 0; a < APPRAISERS; a++) {
+          for (let t = 0; t < TRIALS; t++) {
+            document.getElementById(`cell_${p}_${a}_${t}`).value = "";
+          }
+        }
+      }
+      document.getElementById("resultCard").style.display = "none";
+    }
+
+    // Regularized incomplete beta & F-distribution upper tail approximation
+    function betacf(a, b, x) {
+      const MAXIT = 200, EPS = 3e-12, FPMIN = 1e-30;
+      let qab = a + b, qap = a + 1, qam = a - 1;
+      let c = 1, d = 1 - qab * x / qap;
+      if (Math.abs(d) < FPMIN) d = FPMIN;
+      d = 1 / d;
+      let h = d;
+      for (let m = 1; m <= MAXIT; m++) {
+        let m2 = 2 * m;
+        let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+        d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+        c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+        d = 1 / d; h *= d * c;
+        aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+        d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+        c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+        d = 1 / d;
+        let del = d * c;
+        h *= del;
+        if (Math.abs(del - 1) < EPS) break;
+      }
+      return h;
+    }
+
+    function gammaln(z) {
+      const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+      let x = z, y = z, tmp = x + 5.5;
+      tmp -= (x + 0.5) * Math.log(tmp);
+      let ser = 1.000000000190015;
+      for (let j = 0; j < 6; j++) ser += c[j] / ++y;
+      return -tmp + Math.log(2.5066282746310005 * ser / x);
+    }
+
+    function fDistPValue(f, df1, df2) {
+      if (f <= 0 || df1 <= 0 || df2 <= 0) return 1;
+      const x = df2 / (df2 + df1 * f);
+      const bt = Math.exp(gammaln(df1 / 2 + df2 / 2) - gammaln(df1 / 2) - gammaln(df2 / 2) + (df2 / 2) * Math.log(x) + (df1 / 2) * Math.log(1 - x));
+      if (x < (df1 + 1) / (df1 + df2 + 2)) {
+        return Math.min(1, Math.max(0, bt * betacf(df2 / 2, df1 / 2, x) / (df2 / 2)));
+      }
+      return Math.min(1, Math.max(0, 1 - bt * betacf(df1 / 2, df2 / 2, 1 - x) / (df1 / 2)));
+    }
+
+    function calculateGRR() {
+      const y = [];
+      let sumAll = 0, count = 0;
+      for (let p = 0; p < PARTS; p++) {
+        y[p] = [];
+        for (let a = 0; a < APPRAISERS; a++) {
+          y[p][a] = [];
+          for (let t = 0; t < TRIALS; t++) {
+            const raw = parseFloat(document.getElementById(`cell_${p}_${a}_${t}`).value);
+            if (Number.isNaN(raw)) {
+              alert(`กรุณากรอกค่าการวัดให้ครบทุกช่อง (ขาดที่ Part #${p + 1}, Appraiser ${String.fromCharCode(65 + a)}, Trial ${t + 1})`);
+              return;
+            }
+            y[p][a][t] = raw;
+            sumAll += raw;
+            count++;
+          }
+        }
+      }
+
+      const grandMean = sumAll / count;
+      const partMeans = Array(PARTS).fill(0);
+      const appMeans = Array(APPRAISERS).fill(0);
+      const cellMeans = Array.from({ length: PARTS }, () => Array(APPRAISERS).fill(0));
+
+      for (let p = 0; p < PARTS; p++) {
+        for (let a = 0; a < APPRAISERS; a++) {
+          let cSum = 0;
+          for (let t = 0; t < TRIALS; t++) cSum += y[p][a][t];
+          cellMeans[p][a] = cSum / TRIALS;
+          partMeans[p] += cSum;
+          appMeans[a] += cSum;
+        }
+        partMeans[p] /= (APPRAISERS * TRIALS);
+      }
+      for (let a = 0; a < APPRAISERS; a++) appMeans[a] /= (PARTS * TRIALS);
+
+      let ssPart = 0, ssApp = 0, ssEquip = 0, ssTotal = 0;
+      for (let p = 0; p < PARTS; p++) {
+        ssPart += APPRAISERS * TRIALS * Math.pow(partMeans[p] - grandMean, 2);
+      }
+      for (let a = 0; a < APPRAISERS; a++) {
+        ssApp += PARTS * TRIALS * Math.pow(appMeans[a] - grandMean, 2);
+      }
+      for (let p = 0; p < PARTS; p++) {
+        for (let a = 0; a < APPRAISERS; a++) {
+          for (let t = 0; t < TRIALS; t++) {
+            ssEquip += Math.pow(y[p][a][t] - cellMeans[p][a], 2);
+            ssTotal += Math.pow(y[p][a][t] - grandMean, 2);
+          }
+        }
+      }
+      const ssInter = Math.max(0, ssTotal - ssPart - ssApp - ssEquip);
+
+      const dfPart = PARTS - 1;
+      const dfApp = APPRAISERS - 1;
+      const dfInter = dfPart * dfApp;
+      const dfEquip = PARTS * APPRAISERS * (TRIALS - 1);
+      const dfTotal = count - 1;
+
+      const msPart = ssPart / dfPart;
+      const msApp = ssApp / dfApp;
+      const msInter = ssInter / dfInter;
+      const msEquip = ssEquip / dfEquip;
+
+      const fInter = msEquip > 0 ? msInter / msEquip : 0;
+      const pInter = fDistPValue(fInter, dfInter, dfEquip);
+      const pooled = pInter >= 0.25;
+
+      const msRepeat = pooled ? (ssInter + ssEquip) / (dfInter + dfEquip) : msEquip;
+      const fPart = msRepeat > 0 ? msPart / msRepeat : 0;
+      const fApp = msRepeat > 0 ? msApp / msRepeat : 0;
+      const pPart = fDistPValue(fPart, dfPart, pooled ? (dfInter + dfEquip) : dfEquip);
+      const pApp = fDistPValue(fApp, dfApp, pooled ? (dfInter + dfEquip) : dfEquip);
+
+      const varRepeat = msRepeat;
+      const varInter = pooled ? 0 : Math.max(0, (msInter - msEquip) / TRIALS);
+      const varApp = Math.max(0, (msApp - (pooled ? msRepeat : msInter)) / (PARTS * TRIALS));
+      const varReprod = varApp + varInter;
+      const varGRR = varRepeat + varReprod;
+      const varPart = Math.max(0, (msPart - (pooled ? msRepeat : msInter)) / (APPRAISERS * TRIALS));
+      const varTotal = varGRR + varPart;
+
+      const sdGRR = Math.sqrt(varGRR), sdRepeat = Math.sqrt(varRepeat), sdReprod = Math.sqrt(varReprod), sdPart = Math.sqrt(varPart), sdTotal = Math.sqrt(varTotal);
+      const pctSV_GRR = sdTotal > 0 ? (sdGRR / sdTotal) * 100 : 0;
+      const pctSV_Rep = sdTotal > 0 ? (sdRepeat / sdTotal) * 100 : 0;
+      const pctSV_Reprod = sdTotal > 0 ? (sdReprod / sdTotal) * 100 : 0;
+      const pctSV_Part = sdTotal > 0 ? (sdPart / sdTotal) * 100 : 0;
+
+      const usl = parseFloat(document.getElementById("usl").value);
+      const lsl = parseFloat(document.getElementById("lsl").value);
+      const tol = (!Number.isNaN(usl) && !Number.isNaN(lsl) && usl > lsl) ? (usl - lsl) : null;
+
+      const pctTol_GRR = tol ? ((6 * sdGRR) / tol) * 100 : null;
+      const pctTol_Rep = tol ? ((6 * sdRepeat) / tol) * 100 : null;
+      const pctTol_Reprod = tol ? ((6 * sdReprod) / tol) * 100 : null;
+      const pctTol_Part = tol ? ((6 * sdPart) / tol) * 100 : null;
+
+      const ndc = sdGRR > 0 ? Math.max(1, Math.floor(1.41 * (sdPart / sdGRR))) : 1;
+      const primaryPct = pctTol_GRR !== null ? pctTol_GRR : pctSV_GRR;
+
+      let statusText = "FAIL (ไม่ผ่านเกณฑ์ > 30%)", statusClass = "fail";
+      if (primaryPct <= 10 && ndc >= 5) {
+        statusText = "PASS (ผ่านเกณฑ์ <= 10% และ ndc >= 5)";
+        statusClass = "pass";
+      } else if (primaryPct <= 30) {
+        statusText = "MARGINAL (ก้ำกึ่ง 10%–30% — ต้องตรวจสอบ/ขออนุมัติตามเกณฑ์ลูกค้า)";
+        statusClass = "warn";
+      }
+
+      document.getElementById("resultCard").style.display = "block";
+      const banner = document.getElementById("statusBanner");
+      banner.className = statusClass;
+      banner.textContent = `สถานะผลลัพธ์ (${document.getElementById("customer").value}): ${statusText} ${pooled ? "[Pooled Interaction: p >= 0.25]" : "[Unpooled Interaction: p < 0.25]"}`;
+
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi"><div class="title">%GR&R (%Study Var)</div><div class="val ${statusClass}">${pctSV_GRR.toFixed(2)}%</div></div>
+        <div class="kpi"><div class="title">%GR&R (%Tolerance)</div><div class="val ${statusClass}">${pctTol_GRR !== null ? pctTol_GRR.toFixed(2) + "%" : "N/A"}</div></div>
+        <div class="kpi"><div class="title">Repeatability (%SV)</div><div class="val">${pctSV_Rep.toFixed(2)}%</div></div>
+        <div class="kpi"><div class="title">Reproducibility (%SV)</div><div class="val">${pctSV_Reprod.toFixed(2)}%</div></div>
+        <div class="kpi"><div class="title">ndc (Distinct Categories)</div><div class="val ${ndc >= 5 ? "pass" : "warn"}">${ndc}</div></div>
+      `;
+
+      document.getElementById("anovaBody").innerHTML = `
+        <tr><td>Part-to-Part</td><td>${dfPart}</td><td>${ssPart.toFixed(5)}</td><td>${msPart.toFixed(5)}</td><td>${fPart.toFixed(2)}</td><td>${pPart.toFixed(4)}</td><td>${pctSV_Part.toFixed(2)}%</td><td>${pctTol_Part !== null ? pctTol_Part.toFixed(2) + "%" : "-"}</td></tr>
+        <tr><td>Appraiser</td><td>${dfApp}</td><td>${ssApp.toFixed(5)}</td><td>${msApp.toFixed(5)}</td><td>${fApp.toFixed(2)}</td><td>${pApp.toFixed(4)}</td><td>-</td><td>-</td></tr>
+        <tr><td>Part × Appraiser</td><td>${dfInter}</td><td>${ssInter.toFixed(5)}</td><td>${msInter.toFixed(5)}</td><td>${fInter.toFixed(2)}</td><td>${pInter.toFixed(4)}</td><td>-</td><td>-</td></tr>
+        <tr><td>Equipment (Repeatability)</td><td>${dfEquip}</td><td>${ssEquip.toFixed(5)}</td><td>${msEquip.toFixed(5)}</td><td>-</td><td>-</td><td>${pctSV_Rep.toFixed(2)}%</td><td>${pctTol_Rep !== null ? pctTol_Rep.toFixed(2) + "%" : "-"}</td></tr>
+        <tr><td><strong>Total Gage R&R</strong></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td><strong>${pctSV_GRR.toFixed(2)}%</strong></td><td><strong>${pctTol_GRR !== null ? pctTol_GRR.toFixed(2) + "%" : "-"}</strong></td></tr>
+      `;
+
+      drawChart(pctSV_GRR, pctSV_Rep, pctSV_Reprod, pctSV_Part);
+    }
+
+    function drawChart(grr, rep, reprod, part) {
+      const canvas = document.getElementById("barChart");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const items = [
+        { label: "Total GR&R", val: grr, color: "#38bdf8" },
+        { label: "Repeatability", val: rep, color: "#818cf8" },
+        { label: "Reproducibility", val: reprod, color: "#f59e0b" },
+        { label: "Part-to-Part", val: part, color: "#34d399" }
+      ];
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "13px sans-serif";
+      ctx.fillText("%Study Variation Comparison", 20, 26);
+
+      const maxVal = Math.max(100, ...items.map(i => i.val));
+      const baseY = 215, barW = 90, gap = 95, startX = 95;
+
+      items.forEach((item, idx) => {
+        const h = Math.min(165, (item.val / maxVal) * 165);
+        const x = startX + idx * gap;
+        const y = baseY - h;
+        ctx.fillStyle = item.color;
+        ctx.fillRect(x, y, barW, h);
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillText(`${item.val.toFixed(1)}%`, x + 16, y - 8);
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillText(item.label, x - 4, baseY + 20);
+      });
+    }
+
+    buildTable();
+    fillSampleData();
+  </script>
+</body>
+</html>
