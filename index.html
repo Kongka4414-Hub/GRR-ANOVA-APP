@@ -19,15 +19,16 @@
     }
     * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, sans-serif; }
     body { margin: 0; background: var(--bg-page); color: var(--text-main); padding: 18px; transition: 0.2s; }
-    .container { max-width: 1200px; margin: 0 auto; }
+    .container { max-width: 1220px; margin: 0 auto; }
     .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
     h1 { margin: 0 0 2px; font-size: 22px; color: var(--accent); }
     .sub { color: var(--text-muted); font-size: 13px; }
     .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 15px; margin-bottom: 14px; }
-    .grid-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .grid-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 8px; }
     label { display: block; font-size: 11.5px; color: var(--text-muted); margin-bottom: 3px; font-weight: 600; }
     input, select, textarea { width: 100%; padding: 7px 9px; border-radius: 7px; border: 1px solid var(--border-input); background: var(--bg-input); color: var(--text-strong); font-size: 13px; }
+    input[readonly] { opacity: 0.75; }
     .btn-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; align-items: center; }
     button { padding: 7px 12px; border: 1px solid transparent; border-radius: 7px; font-weight: 600; cursor: pointer; font-size: 12.5px; }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
@@ -77,7 +78,6 @@
 </head>
 <body>
   <div class="container">
-    <!-- หัวกระดาษมาตรฐาน PPAP / QOS (แสดงตอน Print/PDF) -->
     <div class="print-only" style="border:2px solid #0f172a; padding:10px 14px; margin-bottom:12px; border-radius:6px;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <div>
@@ -94,7 +94,7 @@
     <div class="topbar no-print">
       <div>
         <h1>ANOVA Gage R&amp;R System</h1>
-        <div class="sub">AIAG MSA (10 Parts × 3 Appraisers × 3 Trials) | Auto-Save, MSA Plan &amp; Workflow</div>
+        <div class="sub">AIAG MSA (10 Parts × 3 Appraisers × 3 Trials) | Multi-Supplier &amp; Role Workflow</div>
       </div>
       <div class="btn-row" style="margin-top:0;">
         <span id="userBadge" class="badge">🔒 ยังไม่เข้าสู่ระบบ</span>
@@ -108,6 +108,7 @@
     <!-- การ์ดข้อมูลชิ้นงาน & ปุ่มควบคุม -->
     <div class="card">
       <div class="grid-top">
+        <div><label>Supplier Code / บริษัท</label><input id="supplierCode" type="text" placeholder="เช่น SUP-01" oninput="autoSaveLocal()" /></div>
         <div>
           <label>ลูกค้า (Customer)</label>
           <select id="customer" onchange="autoSaveLocal()"><option value="FORD">FORD</option><option value="ISUZU">ISUZU</option><option value="OTHER">OTHER</option></select>
@@ -130,7 +131,8 @@
         <button class="btn-secondary" onclick="exportCSV()">ส่งออก CSV</button>
         <button class="btn-secondary" onclick="fillSampleData()">ตัวอย่าง</button>
         <button class="btn-secondary" onclick="clearData()">ล้างตาราง</button>
-        <button class="btn-secondary" id="btnManageUsers" style="display:none;" onclick="openUserModal()">จัดการผู้ใช้ (Owner)</button>
+        <button class="btn-secondary" id="btnManageUsers" style="display:none;" onclick="openUserModal()">จัดการผู้ใช้</button>
+        <button class="btn-secondary" id="btnAuditLog" style="display:none;" onclick="openAuditModal()">Audit Log (Owner)</button>
         <button class="btn-danger" id="btnClearAll" style="display:none;" onclick="clearAllDatabase()">Clear All</button>
       </div>
       <div class="btn-row no-print" style="margin-top:6px;">
@@ -203,8 +205,8 @@
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>ลูกค้า</th><th>Model</th><th>Part No.</th><th>หัวข้อที่วัด</th><th>Gage ID</th><th>กำหนดเสร็จ / รอบ</th><th>สถานะแผน</th><th>จัดการ</th></tr></thead>
-          <tbody id="planTableBody"><tr><td colspan="8" style="color:var(--text-muted);">กรุณาเข้าสู่ระบบเพื่อดูแผนงาน</td></tr></tbody>
+          <thead><tr><th>Supplier</th><th>ลูกค้า</th><th>Model</th><th>Part No.</th><th>หัวข้อที่วัด</th><th>Gage ID</th><th>กำหนดเสร็จ / รอบ</th><th>สถานะแผน</th><th>จัดการ</th></tr></thead>
+          <tbody id="planTableBody"><tr><td colspan="9" style="color:var(--text-muted);">กรุณาเข้าสู่ระบบเพื่อดูแผนงาน</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -216,26 +218,27 @@
         <button class="btn-secondary" style="padding:5px 10px; font-size:12px;" onclick="loadFromGoogleSheet()">รีเฟรชข้อมูล</button>
       </div>
       <div class="btn-row" style="margin-top:8px;">
-        <input id="searchHistory" type="text" placeholder="ค้นหา Part No. / Model / หัวข้อ / Gage..." oninput="renderOnlineHistory()" style="max-width:250px;" />
+        <input id="searchHistory" type="text" placeholder="ค้นหา Part No. / Model / หัวข้อ / Gage..." oninput="renderOnlineHistory()" style="max-width:240px;" />
+        <select id="filterSupplier" onchange="renderOnlineHistory()" style="display:none; width:auto;"><option value="">ทุกบริษัท (Supplier)</option></select>
         <select id="filterCustomer" onchange="renderOnlineHistory()" style="width:auto;"><option value="">ลูกค้าทั้งหมด</option><option value="FORD">FORD</option><option value="ISUZU">ISUZU</option><option value="OTHER">OTHER</option></select>
         <select id="filterStatus" onchange="renderOnlineHistory()" style="width:auto;"><option value="">ผลทั้งหมด</option><option value="PASS">PASS</option><option value="MARGINAL">MARGINAL</option><option value="FAIL">FAIL</option><option value="DRAFT">DRAFT</option></select>
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>เวลาบันทึก</th><th>ลูกค้า/Model</th><th>Part No.</th><th>หัวข้อที่วัด</th><th>%SV</th><th>%Tol</th><th>ndc</th><th>ผลลัพธ์</th><th>สถานะอนุมัติ</th><th>จัดการ</th></tr></thead>
-          <tbody id="historyBody"><tr><td colspan="10" style="color:var(--text-muted);">กรุณาเข้าสู่ระบบเพื่อโหลดข้อมูลออนไลน์</td></tr></tbody>
+          <thead><tr><th>เวลาบันทึก</th><th>Supplier</th><th>ลูกค้า/Model</th><th>Part No.</th><th>หัวข้อที่วัด</th><th>%SV</th><th>%Tol</th><th>ndc</th><th>ผลลัพธ์</th><th>สถานะอนุมัติ</th><th>จัดการ</th></tr></thead>
+          <tbody id="historyBody"><tr><td colspan="11" style="color:var(--text-muted);">กรุณาเข้าสู่ระบบเพื่อโหลดข้อมูลออนไลน์</td></tr></tbody>
         </table>
       </div>
     </div>
   </div>
 
-  <!-- Modal Login -->
+  <!-- Modal Login (Username) -->
   <div class="modal-backdrop" id="loginModal">
     <div class="modal-box">
       <strong style="font-size:16px; color:var(--accent);">เข้าสู่ระบบ (GR&amp;R Online)</strong>
-      <div style="margin-top:10px;"><label>อีเมล</label><input id="loginEmail" type="email" placeholder="Kongka4414@gmail.com" /></div>
+      <div style="margin-top:10px;"><label>ชื่อผู้ใช้ (Username)</label><input id="loginUsername" type="text" placeholder="เช่น Kongka.dua" /></div>
       <div style="margin-top:10px;">
-        <label>รหัสผ่าน</label>
+        <label>รหัสผ่าน (Password)</label>
         <div class="pwd-wrap">
           <input id="loginPassword" type="password" placeholder="กรอกรหัสผ่าน" />
           <button type="button" class="pwd-toggle" onclick="togglePwd('loginPassword', this)">👁️</button>
@@ -251,17 +254,18 @@
 
   <!-- Modal เพิ่มแผน MSA Plan -->
   <div class="modal-backdrop" id="planModal">
-    <div class="modal-box" style="max-width:560px;">
+    <div class="modal-box" style="max-width:580px;">
       <strong style="font-size:16px; color:var(--accent);">เพิ่มรายการแผนงานที่ต้องทำ GR&amp;R (MSA Plan)</strong>
       <div class="grid-top" style="margin-top:10px;">
+        <div><label>Supplier Code / บริษัท</label><input id="pSup" type="text" placeholder="เช่น SUP-01" /></div>
         <div><label>ลูกค้า</label><select id="pCust"><option value="FORD">FORD</option><option value="ISUZU">ISUZU</option><option value="OTHER">OTHER</option></select></div>
         <div><label>Model / โปรเจกต์</label><input id="pModel" type="text" placeholder="เช่น T6 / RG01" /></div>
         <div><label>Part No.</label><input id="pPart" type="text" placeholder="FRAME-LH-001" /></div>
-        <div><label>หัวข้อที่วัด (Characteristic)</label><input id="pChar" type="text" placeholder="Hole Position X" /></div>
-        <div><label>Gage ID / เครื่องมือวัด</label><input id="pGage" type="text" placeholder="CMM-01" /></div>
+        <div><label>หัวข้อที่วัด</label><input id="pChar" type="text" placeholder="Hole Position X" /></div>
+        <div><label>Gage ID</label><input id="pGage" type="text" placeholder="CMM-01" /></div>
         <div><label>LSL</label><input id="pLsl" type="number" step="any" /></div>
         <div><label>USL</label><input id="pUsl" type="number" step="any" /></div>
-        <div><label>กำหนดเสร็จ / วันครบกำหนด</label><input id="pDue" type="date" /></div>
+        <div><label>กำหนดเสร็จ</label><input id="pDue" type="date" /></div>
         <div><label>รอบการทบทวน</label><select id="pCycle"><option value="12 เดือน">ทุก 1 ปี (12 เดือน)</option><option value="ครั้งเดียว">งานใหม่ (ครั้งเดียว)</option></select></div>
       </div>
       <div class="btn-row" style="justify-content:flex-end;">
@@ -271,22 +275,25 @@
     </div>
   </div>
 
-  <!-- Modal จัดการผู้ใช้ (OWNER Only) -->
+  <!-- Modal จัดการผู้ใช้ (OWNER & ADMIN) -->
   <div class="modal-backdrop" id="userModal">
-    <div class="modal-box" style="max-width:660px;">
+    <div class="modal-box" style="max-width:740px;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong style="font-size:16px; color:var(--accent);">จัดการผู้ใช้ระบบ (OWNER Only)</strong>
+        <strong style="font-size:16px; color:var(--accent);">จัดการผู้ใช้ระบบ &amp; สิทธิ์ตามบริษัท</strong>
         <button class="btn-secondary" style="padding:4px 10px;" onclick="closeModal('userModal')">ปิด</button>
       </div>
       <div class="grid-top" style="margin-top:10px;">
-        <div><label>อีเมล</label><input id="newUserEmail" type="email" placeholder="user@company.com" /></div>
-        <div><label>ชื่อ-นามสกุล</label><input id="newUserName" type="text" placeholder="ชื่อสำหรับแสดงในใบเซ็น" /></div>
+        <div><label>Username (สำหรับ Login)</label><input id="newUserNameLogin" type="text" placeholder="เช่น somchai.k" /></div>
+        <div><label>Email (สำหรับแจ้งเตือน)</label><input id="newUserEmail" type="email" placeholder="somchai@company.com" /></div>
+        <div><label>ชื่อ-นามสกุล</label><input id="newUserFullName" type="text" placeholder="สมชาย เก่งงาน" /></div>
+        <div><label>Supplier Code / บริษัท</label><input id="newUserSup" type="text" placeholder="เช่น SUP-01" /></div>
         <div>
           <label>สิทธิ์ (Role)</label>
           <select id="newUserRole">
             <option value="USER">USER (กรอก/บันทึก)</option>
             <option value="CHECKER">CHECKER (ตรวจสอบ)</option>
             <option value="APPROVER">APPROVER (อนุมัติ/ลบ)</option>
+            <option value="ADMIN" id="optRoleAdmin">ADMIN (ผู้ดูแลหลายบริษัท)</option>
           </select>
         </div>
         <div>
@@ -303,8 +310,24 @@
       </div>
       <div class="table-wrap" style="max-height:240px; overflow-y:auto; margin-top:8px;">
         <table>
-          <thead><tr><th>อีเมล</th><th>ชื่อ</th><th>สิทธิ์</th><th>จัดการ</th></tr></thead>
-          <tbody id="userTableBody"><tr><td colspan="4">กำลังโหลด...</td></tr></tbody>
+          <thead><tr><th>Username</th><th>Email</th><th>ชื่อ</th><th>สิทธิ์</th><th>Supplier</th><th>จัดการ</th></tr></thead>
+          <tbody id="userTableBody"><tr><td colspan="6">กำลังโหลด...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Audit Log (OWNER Only) -->
+  <div class="modal-backdrop" id="auditModal">
+    <div class="modal-box" style="max-width:780px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:16px; color:var(--accent);">ประวัติการใช้งานระบบ (Audit Log — ล่าสุด 200 รายการ)</strong>
+        <button class="btn-secondary" style="padding:4px 10px;" onclick="closeModal('auditModal')">ปิด</button>
+      </div>
+      <div class="table-wrap" style="max-height:360px; overflow-y:auto; margin-top:10px;">
+        <table>
+          <thead><tr><th>เวลา</th><th>Username</th><th>Role</th><th>Supplier</th><th>Action</th><th>รายละเอียด</th></tr></thead>
+          <tbody id="auditTableBody"><tr><td colspan="6">กำลังโหลด...</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -329,11 +352,12 @@
     const STORAGE_KEY_AUTOSAVE = "grr_anova_autosave_v1";
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxtkLcSvGeHvMpfrCn2uD12_LTKh0R3s_5u4IHhIncB2s-wR95X6hFX15KV3rA64P07/exec";
 
-    let lastReportData = null, onlineLogs = [], masterList = [], currentUser = null, authToken = null, activeDraftId = null;
+    let lastReportData = null, onlineLogs = [], masterList = [], supplierList = [], currentUser = null, authToken = null, activeDraftId = null;
 
     function setCloudStatus(msg) { document.getElementById("cloudStatus").textContent = msg; }
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
     function togglePwd(id, btn) { const el = document.getElementById(id); el.type = el.type === "password" ? "text" : "password"; btn.textContent = el.type === "password" ? "👁️" : "🙈"; }
+    function isGlobalAdminRole(r) { return ["OWNER", "ADMIN"].includes(r); }
 
     function formatTime(ts) {
       if (!ts) return "-";
@@ -372,7 +396,8 @@
     function autoSaveLocal() {
       const { y, filled } = getRawMatrixAndCount();
       const draft = {
-        activeDraftId, customer: document.getElementById("customer").value, modelName: document.getElementById("modelName").value,
+        activeDraftId, supplierCode: document.getElementById("supplierCode").value,
+        customer: document.getElementById("customer").value, modelName: document.getElementById("modelName").value,
         partNo: document.getElementById("partNo").value, charName: document.getElementById("charName").value,
         gageId: document.getElementById("gageId").value, usl: document.getElementById("usl").value, lsl: document.getElementById("lsl").value,
         appraisers: [document.getElementById("appNameA").value, document.getElementById("appNameB").value, document.getElementById("appNameC").value],
@@ -389,6 +414,7 @@
         const d = JSON.parse(localStorage.getItem(STORAGE_KEY_AUTOSAVE));
         if (!d) return false;
         activeDraftId = d.activeDraftId || null;
+        if (d.supplierCode) document.getElementById("supplierCode").value = d.supplierCode;
         document.getElementById("customer").value = d.customer || "FORD";
         document.getElementById("modelName").value = d.modelName || "";
         document.getElementById("partNo").value = d.partNo || "";
@@ -420,28 +446,45 @@
       } catch (e) { currentUser = null; authToken = null; }
       updateAuthUI();
     }
+
     function updateAuthUI() {
       const badge = document.getElementById("userBadge"), btnIn = document.getElementById("btnLoginOpen");
-      const btnOut = document.getElementById("btnLogout"), btnClear = document.getElementById("btnClearAll"), btnUsers = document.getElementById("btnManageUsers");
+      const btnOut = document.getElementById("btnLogout"), btnClear = document.getElementById("btnClearAll");
+      const btnUsers = document.getElementById("btnManageUsers"), btnAudit = document.getElementById("btnAuditLog");
+      const supInput = document.getElementById("supplierCode"), supFilter = document.getElementById("filterSupplier");
+
       if (currentUser && authToken) {
-        badge.textContent = `👤 ${currentUser.name} [${currentUser.role}]`;
-        btnIn.style.display = "none"; btnOut.style.display = "inline-block";
+        const isGlobal = isGlobalAdminRole(currentUser.role);
         const isOwner = currentUser.role === "OWNER";
+        badge.textContent = `👤 ${currentUser.name} (${currentUser.username}) [${currentUser.role} | ${currentUser.supplierCode || "-"}]`;
+        btnIn.style.display = "none"; btnOut.style.display = "inline-block";
+        btnUsers.style.display = isGlobal ? "inline-block" : "none";
+        btnAudit.style.display = isOwner ? "inline-block" : "none";
         btnClear.style.display = isOwner ? "inline-block" : "none";
-        btnUsers.style.display = isOwner ? "inline-block" : "none";
+        supFilter.style.display = isGlobal ? "inline-block" : "none";
+
+        if (!isGlobal) {
+          supInput.value = currentUser.supplierCode || "";
+          supInput.readOnly = true;
+        } else {
+          supInput.readOnly = false;
+          if (!supInput.value && currentUser.supplierCode && currentUser.supplierCode !== "ALL") supInput.value = currentUser.supplierCode;
+        }
       } else {
         badge.textContent = "🔒 ยังไม่เข้าสู่ระบบ";
         btnIn.style.display = "inline-block"; btnOut.style.display = "none";
-        btnClear.style.display = "none"; btnUsers.style.display = "none";
+        btnUsers.style.display = "none"; btnAudit.style.display = "none"; btnClear.style.display = "none";
+        supFilter.style.display = "none"; supInput.readOnly = false;
       }
       renderPlanTable(); renderOnlineHistory();
     }
+
     function openLoginModal() { document.getElementById("loginMsg").textContent = ""; document.getElementById("loginModal").classList.add("open"); }
     async function logoutUser(silent = false) {
       if (authToken && !silent) fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "logout", token: authToken }) }).catch(() => {});
       localStorage.removeItem(STORAGE_KEY_USER);
-      currentUser = null; authToken = null; onlineLogs = []; masterList = [];
-      renderMasterDropdown(); updateAuthUI(); setCloudStatus("🔒 ออกจากระบบแล้ว");
+      currentUser = null; authToken = null; onlineLogs = []; masterList = []; supplierList = [];
+      renderMasterDropdown(); renderSupplierFilter(); updateAuthUI(); setCloudStatus("🔒 ออกจากระบบแล้ว");
     }
     function handleAuthError(data) {
       if (data && data.status === "unauthorized") {
@@ -452,11 +495,11 @@
       return false;
     }
     async function submitLogin() {
-      const email = document.getElementById("loginEmail").value.trim(), password = document.getElementById("loginPassword").value, msg = document.getElementById("loginMsg");
-      if (!email || !password) { msg.textContent = "กรุณากรอกอีเมลและรหัสผ่าน"; return; }
+      const username = document.getElementById("loginUsername").value.trim(), password = document.getElementById("loginPassword").value, msg = document.getElementById("loginMsg");
+      if (!username || !password) { msg.textContent = "กรุณากรอก Username และรหัสผ่าน"; return; }
       const btn = document.getElementById("btnLoginSubmit"); btn.disabled = true; msg.textContent = "⏳ กำลังตรวจสอบ...";
       try {
-        const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "login", email, password }) });
+        const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "login", username, password }) });
         const data = await res.json();
         if (data.status !== "success") throw new Error(data.message);
         authToken = data.token; currentUser = data.user;
@@ -467,12 +510,12 @@
       finally { btn.disabled = false; }
     }
 
-    // --- Google Sheets Sync & MSA Plan ---
+    // --- Google Sheets Sync, Supplier Filter & MSA Plan ---
     async function loadFromGoogleSheet() {
       if (!authToken) {
         setCloudStatus("🔒 กรุณาเข้าสู่ระบบเพื่อดูข้อมูลออนไลน์");
-        document.getElementById("historyBody").innerHTML = `<tr><td colspan="10" style="color:var(--text-muted);">กรุณากดปุ่ม "เข้าสู่ระบบ" ด้านบน</td></tr>`;
-        document.getElementById("planTableBody").innerHTML = `<tr><td colspan="8" style="color:var(--text-muted);">กรุณาเข้าสู่ระบบเพื่อดูแผนงาน</td></tr>`;
+        document.getElementById("historyBody").innerHTML = `<tr><td colspan="11" style="color:var(--text-muted);">กรุณากดปุ่ม "เข้าสู่ระบบ" ด้านบน</td></tr>`;
+        document.getElementById("planTableBody").innerHTML = `<tr><td colspan="9" style="color:var(--text-muted);">กรุณาเข้าสู่ระบบเพื่อดูแผนงาน</td></tr>`;
         return;
       }
       setCloudStatus("⏳ กำลังซิงก์ข้อมูล...");
@@ -481,21 +524,31 @@
         const data = await res.json();
         if (handleAuthError(data)) return;
         if (data.status !== "success") throw new Error(data.message);
-        onlineLogs = data.logs || []; masterList = data.masters || [];
-        renderMasterDropdown(); renderPlanTable(); renderOnlineHistory();
+        onlineLogs = data.logs || []; masterList = data.masters || []; supplierList = data.supplierCodes || [];
+        renderSupplierFilter(); renderMasterDropdown(); renderPlanTable(); renderOnlineHistory();
         setCloudStatus(`✅ ซิงก์แล้ว (${onlineLogs.length} รายการ)`);
       } catch (err) { setCloudStatus("❌ โหลดไม่สำเร็จ: " + err.message); }
     }
 
+    function renderSupplierFilter() {
+      const sel = document.getElementById("filterSupplier");
+      const cur = sel.value;
+      sel.innerHTML = `<option value="">ทุกบริษัท (Supplier)</option>` +
+        supplierList.map(s => `<option value="${s}">${s}</option>`).join("");
+      if (supplierList.includes(cur)) sel.value = cur;
+    }
+
     function renderMasterDropdown() {
       document.getElementById("masterSelect").innerHTML = `<option value="">-- ดึงจากแผน MSA Plan --</option>` +
-        masterList.map((m, i) => `<option value="${i}">${m.Customer} | ${m.Part_No} - ${m.Characteristic} (${m.Gage_ID})</option>`).join("");
+        masterList.map((m, i) => `<option value="${i}">[${m.Supplier_Code || "-"}] ${m.Customer} | ${m.Part_No} - ${m.Characteristic} (${m.Gage_ID})</option>`).join("");
     }
+
     function applyMasterData(idxOverride = null) {
       const idx = idxOverride !== null ? idxOverride : document.getElementById("masterSelect").value;
       if (idx === "" || !masterList[idx]) return;
       const m = masterList[idx];
       activeDraftId = null;
+      if (m.Supplier_Code) document.getElementById("supplierCode").value = m.Supplier_Code;
       document.getElementById("customer").value = m.Customer || "FORD";
       document.getElementById("modelName").value = m.Model || "";
       document.getElementById("partNo").value = m.Part_No || "";
@@ -509,6 +562,8 @@
 
     function openPlanModal() {
       if (!authToken) return openLoginModal();
+      document.getElementById("pSup").value = document.getElementById("supplierCode").value || (currentUser?.supplierCode !== "ALL" ? currentUser?.supplierCode : "");
+      document.getElementById("pSup").readOnly = !isGlobalAdminRole(currentUser?.role);
       document.getElementById("pCust").value = document.getElementById("customer").value;
       document.getElementById("pModel").value = document.getElementById("modelName").value;
       document.getElementById("pPart").value = document.getElementById("partNo").value;
@@ -522,6 +577,7 @@
     async function submitPlanMaster() {
       const payload = {
         action: "save_master", token: authToken,
+        supplierCode: document.getElementById("pSup").value.trim(),
         customer: document.getElementById("pCust").value, model: document.getElementById("pModel").value.trim(),
         partNo: document.getElementById("pPart").value.trim(), charName: document.getElementById("pChar").value.trim(),
         gageId: document.getElementById("pGage").value.trim(), lsl: document.getElementById("pLsl").value,
@@ -540,15 +596,19 @@
 
     function renderPlanTable() {
       const tbody = document.getElementById("planTableBody");
-      const canDel = currentUser && ["OWNER", "APPROVER"].includes(currentUser.role);
-      if (!masterList.length) {
+      const canDel = currentUser && ["OWNER", "ADMIN", "APPROVER"].includes(currentUser.role);
+      const fSup = isGlobalAdminRole(currentUser?.role) ? (document.getElementById("filterSupplier")?.value || "") : "";
+      const plans = fSup ? masterList.filter(m => String(m.Supplier_Code || "") === fSup) : masterList;
+
+      if (!plans.length) {
         document.getElementById("planProgressBadge").textContent = "ความคืบหน้า: 0 / 0 รายการ";
-        tbody.innerHTML = `<tr><td colspan="8" style="color:var(--text-muted);">${authToken ? "ยังไม่มีรายการแผน MSA Plan" : "กรุณาเข้าสู่ระบบ"}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" style="color:var(--text-muted);">${authToken ? "ยังไม่มีรายการแผน MSA Plan" : "กรุณาเข้าสู่ระบบ"}</td></tr>`;
         return;
       }
       let doneCount = 0;
-      tbody.innerHTML = masterList.map((m, idx) => {
-        const match = onlineLogs.find(l => l.Part_No === m.Part_No && l.Characteristic === m.Characteristic && l.Gage_ID === m.Gage_ID);
+      tbody.innerHTML = plans.map(m => {
+        const origIdx = masterList.indexOf(m);
+        const match = onlineLogs.find(l => l.Part_No === m.Part_No && l.Characteristic === m.Characteristic && l.Gage_ID === m.Gage_ID && (!m.Supplier_Code || l.Supplier_Code === m.Supplier_Code));
         let stLabel = "ยังไม่ทำ", stCls = "fail";
         if (match) {
           if (match.Approval_Status === "APPROVED" && match.Status === "PASS") { stLabel = "✅ ผ่านและอนุมัติแล้ว"; stCls = "pass"; doneCount++; }
@@ -558,14 +618,14 @@
         const dueTxt = m.Due_Date ? String(m.Due_Date).slice(0, 10) : "-";
         const mid = String(m.Master_ID || "").replace(/'/g, "\\'");
         return `<tr>
-          <td>${m.Customer || "-"}</td><td>${m.Model || "-"}</td><td>${m.Part_No || "-"}</td><td>${m.Characteristic || "-"}</td><td>${m.Gage_ID || "-"}</td>
+          <td><strong>${m.Supplier_Code || "-"}</strong></td><td>${m.Customer || "-"}</td><td>${m.Model || "-"}</td><td>${m.Part_No || "-"}</td><td>${m.Characteristic || "-"}</td><td>${m.Gage_ID || "-"}</td>
           <td>${dueTxt} (${m.Cycle || "12 เดือน"})</td><td class="${stCls}"><strong>${stLabel}</strong></td>
           <td style="white-space:nowrap;">
-            <button class="btn-primary" style="padding:3px 7px; font-size:11px;" onclick="applyMasterData(${idx})">เริ่มทำ</button>
+            <button class="btn-primary" style="padding:3px 7px; font-size:11px;" onclick="applyMasterData(${origIdx})">เริ่มทำ</button>
             ${canDel ? `<button class="btn-secondary" style="padding:3px 7px; font-size:11px; color:var(--fail);" onclick="deleteMasterById('${mid}')">ลบ</button>` : ""}
           </td></tr>`;
       }).join("");
-      document.getElementById("planProgressBadge").textContent = `ความคืบหน้า: ${doneCount} / ${masterList.length} รายการ (${Math.round((doneCount / masterList.length) * 100)}%)`;
+      document.getElementById("planProgressBadge").textContent = `ความคืบหน้า: ${doneCount} / ${plans.length} รายการ (${Math.round((doneCount / plans.length) * 100)}%)`;
     }
 
     async function deleteMasterById(masterId) {
@@ -594,6 +654,7 @@
       ];
       const payload = {
         token: authToken, isDraft, studyId: activeDraftId || undefined,
+        supplierCode: document.getElementById("supplierCode").value.trim(),
         customer: document.getElementById("customer").value, model: document.getElementById("modelName").value.trim(),
         partNo: document.getElementById("partNo").value.trim(), charName: document.getElementById("charName").value.trim(),
         gageId: document.getElementById("gageId").value.trim(), lsl: document.getElementById("lsl").value, usl: document.getElementById("usl").value,
@@ -642,70 +703,106 @@
       } catch (err) { alert("❌ " + err.message); }
     }
 
-    // --- User Management (OWNER Only) ---
-    function openUserModal() { if (authToken && currentUser?.role === "OWNER") { document.getElementById("userModalMsg").textContent = ""; document.getElementById("userModal").classList.add("open"); loadUsersList(); } }
+    // --- User Management (OWNER & ADMIN) ---
+    function openUserModal() {
+      if (!authToken || !isGlobalAdminRole(currentUser?.role)) return;
+      document.getElementById("optRoleAdmin").style.display = currentUser.role === "OWNER" ? "block" : "none";
+      document.getElementById("newUserRole").value = "USER";
+      document.getElementById("userModalMsg").textContent = "";
+      document.getElementById("userModal").classList.add("open");
+      loadUsersList();
+    }
+
     async function loadUsersList() {
-      const tbody = document.getElementById("userTableBody"); tbody.innerHTML = `<tr><td colspan="4">⏳ กำลังโหลด...</td></tr>`;
+      const tbody = document.getElementById("userTableBody"); tbody.innerHTML = `<tr><td colspan="6">⏳ กำลังโหลด...</td></tr>`;
       try {
         const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "get_users", token: authToken }) });
         const data = await res.json(); if (handleAuthError(data)) return;
+        if (data.status !== "success") throw new Error(data.message);
+        const isOwner = currentUser.role === "OWNER";
         tbody.innerHTML = data.users.map(u => {
-          const em = String(u.email).replace(/'/g, "\\'");
-          return `<tr><td>${u.email}</td><td>${u.name}</td><td><strong>${u.role}</strong></td><td style="white-space:nowrap;">
-            <button class="btn-secondary" style="padding:3px 7px; font-size:11px;" onclick="changeUserPassword('${em}')">เปลี่ยนรหัส</button>
-            ${u.role !== "OWNER" ? `<button class="btn-secondary" style="padding:3px 7px; font-size:11px; color:var(--fail);" onclick="deleteUserByEmail('${em}')">ลบ</button>` : ""}
-          </td></tr>`;
+          const uname = String(u.username || "").replace(/'/g, "\\'");
+          const canEditTarget = isOwner || !isGlobalAdminRole(u.role);
+          return `<tr>
+            <td><strong>${u.username}</strong></td><td>${u.email || "-"}</td><td>${u.name}</td>
+            <td><strong>${u.role}</strong></td><td>${u.supplierCode || "-"}</td>
+            <td style="white-space:nowrap;">
+              ${canEditTarget ? `<button class="btn-secondary" style="padding:3px 7px; font-size:11px;" onclick="changeUserPassword('${uname}')">เปลี่ยนรหัส</button>` : ""}
+              ${canEditTarget && u.role !== "OWNER" ? `<button class="btn-secondary" style="padding:3px 7px; font-size:11px; color:var(--fail);" onclick="deleteUserByUsername('${uname}')">ลบ</button>` : ""}
+            </td></tr>`;
         }).join("");
-      } catch (err) { tbody.innerHTML = `<tr><td colspan="4" style="color:var(--fail);">${err.message}</td></tr>`; }
+      } catch (err) { tbody.innerHTML = `<tr><td colspan="6" style="color:var(--fail);">${err.message}</td></tr>`; }
     }
+
     async function addNewUser() {
-      const email = document.getElementById("newUserEmail").value.trim(), name = document.getElementById("newUserName").value.trim();
+      const username = document.getElementById("newUserNameLogin").value.trim(), email = document.getElementById("newUserEmail").value.trim();
+      const name = document.getElementById("newUserFullName").value.trim(), supplierCode = document.getElementById("newUserSup").value.trim();
       const role = document.getElementById("newUserRole").value, password = document.getElementById("newUserPwd").value, msg = document.getElementById("userModalMsg");
-      if (!email || !password) return (msg.textContent = "กรุณากรอกอีเมลและรหัสผ่าน");
+      if (!username || !password) return (msg.textContent = "กรุณากรอก Username และรหัสผ่าน");
       msg.textContent = "⏳ กำลังบันทึก...";
       try {
-        const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "add_user", token: authToken, email, name, role, password }) });
+        const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "add_user", token: authToken, username, email, name, supplierCode, role, password }) });
         const data = await res.json(); if (handleAuthError(data)) return;
         if (data.status !== "success") throw new Error(data.message);
-        document.getElementById("newUserEmail").value = ""; document.getElementById("newUserName").value = ""; document.getElementById("newUserPwd").value = "";
+        document.getElementById("newUserNameLogin").value = ""; document.getElementById("newUserEmail").value = "";
+        document.getElementById("newUserFullName").value = ""; document.getElementById("newUserPwd").value = "";
         msg.textContent = "✅ เพิ่มผู้ใช้สำเร็จ"; await loadUsersList();
       } catch (err) { msg.textContent = "❌ " + err.message; }
     }
-    async function changeUserPassword(targetEmail) {
-      const newPassword = prompt(`กรอกรหัสผ่านใหม่สำหรับ ${targetEmail}:`); if (!newPassword) return;
-      const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "change_password", token: authToken, targetEmail, newPassword }) });
+
+    async function changeUserPassword(targetUsername) {
+      const newPassword = prompt(`กรอกรหัสผ่านใหม่สำหรับ ${targetUsername}:`); if (!newPassword) return;
+      const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "change_password", token: authToken, targetUsername, newPassword }) });
       const data = await res.json(); if (!handleAuthError(data)) document.getElementById("userModalMsg").textContent = data.status === "success" ? "✅ เปลี่ยนรหัสผ่านสำเร็จ" : "❌ " + data.message;
     }
-    async function deleteUserByEmail(targetEmail) {
-      if (!confirm(`ลบผู้ใช้ ${targetEmail}?`)) return;
-      const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "delete_user", token: authToken, targetEmail }) });
+
+    async function deleteUserByUsername(targetUsername) {
+      if (!confirm(`ลบผู้ใช้ ${targetUsername}?`)) return;
+      const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "delete_user", token: authToken, targetUsername }) });
       const data = await res.json(); if (!handleAuthError(data) && data.status === "success") await loadUsersList();
+    }
+
+    // --- Audit Log (OWNER Only) ---
+    async function openAuditModal() {
+      if (!authToken || currentUser?.role !== "OWNER") return;
+      document.getElementById("auditModal").classList.add("open");
+      const tbody = document.getElementById("auditTableBody");
+      tbody.innerHTML = `<tr><td colspan="6">⏳ กำลังโหลด Audit Log...</td></tr>`;
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "get_audit", token: authToken }) });
+        const data = await res.json(); if (handleAuthError(data)) return;
+        if (data.status !== "success") throw new Error(data.message);
+        tbody.innerHTML = data.audit.length ? data.audit.map(a => `<tr>
+          <td>${a.Timestamp || "-"}</td><td><strong>${a.Username || "-"}</strong></td><td>${a.Role || "-"}</td>
+          <td>${a.Supplier_Code || "-"}</td><td><strong>${a.Action || "-"}</strong></td><td style="text-align:left;">${a.Detail || "-"}</td>
+        </tr>`).join("") : `<tr><td colspan="6">ยังไม่มีประวัติ Audit Log</td></tr>`;
+      } catch (err) { tbody.innerHTML = `<tr><td colspan="6" style="color:var(--fail);">${err.message}</td></tr>`; }
     }
 
     // --- History & PDF Preview ---
     function renderOnlineHistory() {
       const tbody = document.getElementById("historyBody");
       const q = (document.getElementById("searchHistory")?.value || "").trim().toLowerCase();
+      const fSup = isGlobalAdminRole(currentUser?.role) ? (document.getElementById("filterSupplier")?.value || "") : "";
       const fCust = document.getElementById("filterCustomer")?.value || "", fStat = document.getElementById("filterStatus")?.value || "";
       const role = currentUser?.role || "";
-      const canCheck = ["OWNER", "CHECKER"].includes(role), canApprove = ["OWNER", "APPROVER"].includes(role);
+      const canCheck = ["OWNER", "ADMIN", "CHECKER"].includes(role), canApprove = ["OWNER", "ADMIN", "APPROVER"].includes(role);
 
       const filtered = onlineLogs.filter(item => {
         const matchQ = !q || String(item.Part_No || "").toLowerCase().includes(q) || String(item.Characteristic || "").toLowerCase().includes(q) || String(item.Gage_ID || "").toLowerCase().includes(q) || String(item.Model || "").toLowerCase().includes(q);
-        return matchQ && (!fCust || item.Customer === fCust) && (!fStat || item.Status === fStat);
+        return matchQ && (!fSup || String(item.Supplier_Code || "") === fSup) && (!fCust || item.Customer === fCust) && (!fStat || item.Status === fStat);
       });
-      if (!filtered.length) { tbody.innerHTML = `<tr><td colspan="10" style="color:var(--text-muted);">${authToken ? "ไม่พบรายการ" : "กรุณาเข้าสู่ระบบ"}</td></tr>`; return; }
+      if (!filtered.length) { tbody.innerHTML = `<tr><td colspan="11" style="color:var(--text-muted);">${authToken ? "ไม่พบรายการ" : "กรุณาเข้าสู่ระบบ"}</td></tr>`; return; }
 
       tbody.innerHTML = filtered.map(item => {
         const cls = item.Status === "PASS" ? "pass" : (item.Status === "MARGINAL" || item.Status === "DRAFT" ? "warn" : "fail");
-        const appStat = item.Approval_Status || "PENDING_CHECK";
-        const appCls = appStat === "APPROVED" ? "pass" : "warn";
+        const appStat = item.Approval_Status || "PENDING_CHECK", appCls = appStat === "APPROVED" ? "pass" : "warn";
         const sv = item.Pct_GRR_SV !== "" && item.Pct_GRR_SV != null ? Number(item.Pct_GRR_SV).toFixed(2) + "%" : "-";
         const tol = item.Pct_GRR_Tol !== "" && item.Pct_GRR_Tol != null ? Number(item.Pct_GRR_Tol).toFixed(2) + "%" : "-";
         const sid = String(item.Study_ID || "").replace(/'/g, "\\'");
         return `<tr>
-          <td>${formatTime(item.Timestamp)}</td><td>${item.Customer || "-"} ${item.Model ? `(${item.Model})` : ""}</td><td>${item.Part_No || "-"}</td><td>${item.Characteristic || "-"}</td>
-          <td><strong>${sv}</strong></td><td>${tol}</td><td>${item.ndc || "-"}</td>
+          <td>${formatTime(item.Timestamp)}</td><td><strong>${item.Supplier_Code || "-"}</strong></td><td>${item.Customer || "-"} ${item.Model ? `(${item.Model})` : ""}</td>
+          <td>${item.Part_No || "-"}</td><td>${item.Characteristic || "-"}</td><td><strong>${sv}</strong></td><td>${tol}</td><td>${item.ndc || "-"}</td>
           <td class="${cls}"><strong>${item.Status || "-"}</strong></td><td class="${appCls}"><strong>${appStat}</strong></td>
           <td style="white-space:nowrap;">
             <button class="btn-secondary" style="padding:3px 6px; font-size:11px;" onclick="loadOnlineItem('${sid}', false)">${appStat === "DRAFT" ? "ทำต่อ" : "เปิดดู"}</button>
@@ -721,6 +818,7 @@
       const item = onlineLogs.find(x => String(x.Study_ID) === String(studyId));
       if (!item) return;
       activeDraftId = item.Approval_Status === "DRAFT" ? item.Study_ID : null;
+      if (item.Supplier_Code) document.getElementById("supplierCode").value = item.Supplier_Code;
       document.getElementById("customer").value = item.Customer || "FORD";
       document.getElementById("modelName").value = item.Model || "";
       document.getElementById("partNo").value = item.Part_No || "";
@@ -865,6 +963,7 @@
       if (primaryPct <= 10 && ndc >= 5) { statusText = "PASS (<= 10% และ ndc >= 5)"; statusCode = "PASS"; statusClass = "pass"; }
       else if (primaryPct <= 30) { statusText = "MARGINAL (10%–30%)"; statusCode = "MARGINAL"; statusClass = "warn"; }
 
+      const supplierCode = document.getElementById("supplierCode").value || "-";
       const customer = document.getElementById("customer").value, model = document.getElementById("modelName").value || "-";
       const partNo = document.getElementById("partNo").value || "-", charName = document.getElementById("charName").value || "-", gageId = document.getElementById("gageId").value || "-";
       const apps = [document.getElementById("appNameA").value, document.getElementById("appNameB").value, document.getElementById("appNameC").value];
@@ -873,7 +972,7 @@
       document.getElementById("resultCard").style.display = "block";
       document.getElementById("printDate").textContent = nowStr;
       if (document.getElementById("signPrepared").textContent === "-") document.getElementById("signPrepared").textContent = currentUser ? currentUser.name : "Guest";
-      document.getElementById("studyMetaLine").textContent = `ลูกค้า: ${customer} | Model: ${model} | Part: ${partNo} | หัวข้อ: ${charName} | Gage: ${gageId} | Spec: ${lsl} - ${usl}`;
+      document.getElementById("studyMetaLine").textContent = `Supplier: ${supplierCode} | ลูกค้า: ${customer} | Model: ${model} | Part: ${partNo} | หัวข้อ: ${charName} | Gage: ${gageId} | Spec: ${lsl} - ${usl}`;
       document.getElementById("appraiserMetaLine").textContent = `ผู้วัด (Appraisers): A = ${apps[0]} | B = ${apps[1]} | C = ${apps[2]}`;
       const banner = document.getElementById("statusBanner");
       banner.className = statusClass; banner.textContent = `สถานะ (${customer}): ${statusText} ${pooled ? "[Pooled]" : "[Unpooled]"}`;
@@ -892,7 +991,7 @@
         <tr><td>Equipment (Repeatability)</td><td>${dfEquip}</td><td>${ssEquip.toFixed(5)}</td><td>${msEquip.toFixed(5)}</td><td>-</td><td>-</td><td>${pctSV_Rep.toFixed(2)}%</td><td>${pctTol_Rep !== null ? pctTol_Rep.toFixed(2) + "%" : "-"}</td></tr>
         <tr><td><strong>Total Gage R&amp;R</strong></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td><strong>${pctSV_GRR.toFixed(2)}%</strong></td><td><strong>${pctTol_GRR !== null ? pctTol_GRR.toFixed(2) + "%" : "-"}</strong></td></tr>`;
 
-      lastReportData = { timestamp: nowStr, customer, model, partNo, charName, gageId, usl, lsl, pctSV_GRR, pctTol_GRR, pctSV_Rep, pctSV_Reprod, pctSV_Part, ndc, statusCode, rawMatrix: y };
+      lastReportData = { timestamp: nowStr, supplierCode, customer, model, partNo, charName, gageId, usl, lsl, pctSV_GRR, pctTol_GRR, pctSV_Rep, pctSV_Reprod, pctSV_Part, ndc, statusCode, rawMatrix: y };
       drawChart(pctSV_GRR, pctSV_Rep, pctSV_Reprod, pctSV_Part);
       drawMSACharts(y);
     }
@@ -901,8 +1000,8 @@
       if (!lastReportData) return alert("กรุณากดคำนวณก่อน");
       const d = lastReportData;
       const lines = [
-        ["Timestamp", "Customer", "Model", "Part No", "Characteristic", "Gage ID", "LSL", "USL", "%GR&R (%SV)", "%GR&R (%Tol)", "ndc", "Status"],
-        [d.timestamp, d.customer, d.model, d.partNo, d.charName, d.gageId, d.lsl, d.usl, d.pctSV_GRR.toFixed(2), d.pctTol_GRR !== null ? d.pctTol_GRR.toFixed(2) : "", d.ndc, d.statusCode],
+        ["Timestamp", "Supplier", "Customer", "Model", "Part No", "Characteristic", "Gage ID", "LSL", "USL", "%GR&R (%SV)", "%GR&R (%Tol)", "ndc", "Status"],
+        [d.timestamp, d.supplierCode, d.customer, d.model, d.partNo, d.charName, d.gageId, d.lsl, d.usl, d.pctSV_GRR.toFixed(2), d.pctTol_GRR !== null ? d.pctTol_GRR.toFixed(2) : "", d.ndc, d.statusCode],
         [], ["Part", "Appraiser", "Trial", "Measurement"]
       ];
       for (let p = 0; p < PARTS; p++) for (let a = 0; a < APPRAISERS; a++) for (let t = 0; t < TRIALS; t++) lines.push([p + 1, String.fromCharCode(65 + a), t + 1, d.rawMatrix[p][a][t]]);
