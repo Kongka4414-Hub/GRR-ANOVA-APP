@@ -8,7 +8,7 @@
     const csvBtn = document.createElement("button");
     csvBtn.className = "btn-secondary";
     csvBtn.textContent = "ส่งออก CSV";
-    csvBtn.onclick = exportMSACSV;
+    csvBtn.onclick = () => window.exportMSACSV();
     clearBtn.insertAdjacentElement("afterend", csvBtn);
   }
 
