@@ -1087,8 +1087,26 @@
       runCalculation();
     }
     function clearCurrentTable() {
-      activeDraftId = null; document.getElementById("resultCard").style.display = "none";
-      if (activeModule === "ANOVA") { for (let p = 0; p < PARTS; p++) for (let a = 0; a < APPRAISERS; a++) for (let t = 0; t < TRIALS; t++) document.getElementById(`cell_${p}_${a}_${t}`).value = ""; getAnovaMatrix(); }
+      activeDraftId = null;
+      lastResult = null;
+      document.getElementById("resultCard").style.display = "none";
+      const kWrap = document.getElementById("kappaChartsWrap");
+      if (kWrap) kWrap.style.display = "none";
+
+      if (activeModule === "ANOVA") {
+        for (let p = 0; p < PARTS; p++)
+          for (let a = 0; a < APPRAISERS; a++)
+            for (let t = 0; t < TRIALS; t++)
+              document.getElementById(`cell_${p}_${a}_${t}`).value = "";
+        getAnovaMatrix();
+      } else {
+        for (let p = 0; p < PARTS; p++) {
+          document.getElementById(`k_ref_${p}`).value = "OK";
+          for (let a = 0; a < APPRAISERS; a++)
+            for (let t = 0; t < K_TRIALS; t++)
+              document.getElementById(`k_${p}_${a}_${t}`).value = "OK";
+        }
+      }
     }
     function openPasteModal() { document.getElementById("excelPasteArea").value = ""; document.getElementById("pasteModal").classList.add("open"); }
     function applyExcelPaste() {
