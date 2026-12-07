@@ -1,28 +1,47 @@
 // ==========================================
-// msa-addons.js — ส่วนเสริม: กราฟ Kappa 2 ตัว + ปุ่มตีกลับ (Reject) + Export CSV
+// msa-addons.js (v3) — กราฟ Kappa 2 ตัว + ล้างตาราง Kappa + ปุ่มตีกลับ/ลบรายแถว + Export CSV
 // ==========================================
 (function () {
-  // 1) เพิ่มปุ่ม Export CSV ที่แถบเครื่องมือ
+  // 1) เพิ่มปุ่ม "ส่งออก CSV" ข้างปุ่มล้างตาราง
   const clearBtn = document.querySelector('button[onclick="clearCurrentTable()"]');
-  if (clearBtn) {
+  if (clearBtn && !document.getElementById("btnExportCSV")) {
     const csvBtn = document.createElement("button");
+    csvBtn.id = "btnExportCSV";
     csvBtn.className = "btn-secondary";
     csvBtn.textContent = "ส่งออก CSV";
     csvBtn.onclick = () => window.exportMSACSV();
     clearBtn.insertAdjacentElement("afterend", csvBtn);
   }
 
-  // 2) ดึงข้อมูลและวาดกราฟ Kappa 2 ตัว
+  // 2) สร้างกล่องกราฟ Kappa อัตโนมัติ (ไม่ต้องแก้ index.html)
+  function ensureKappaChartsContainer() {
+    let wrap = document.getElementById("kappaChartsWrap");
+    if (!wrap) {
+      const anovaWrap = document.getElementById("anovaChartsWrap");
+      if (!anovaWrap) return null;
+      wrap = document.createElement("div");
+      wrap.id = "kappaChartsWrap";
+      wrap.className = "charts-grid";
+      wrap.style.display = "none";
+      wrap.innerHTML =
+        '<canvas id="kappaAgreeChart" width="540" height="230"></canvas>' +
+        '<canvas id="kappaValChart" width="540" height="230"></canvas>';
+      anovaWrap.insertAdjacentElement("afterend", wrap);
+    }
+    return wrap;
+  }
+
+  // 3) วาดกราฟ Kappa 2 ตัว
   function drawKappaCharts() {
-    const wrap = document.getElementById("kappaChartsWrap");
+    const wrap = ensureKappaChartsContainer();
     if (!wrap) return;
     wrap.style.display = "grid";
 
     const { ref, data } = getKappaMatrix();
     const apps = [
-      document.getElementById("appNameA").value.trim() || "Appraiser A",
-      document.getElementById("appNameB").value.trim() || "Appraiser B",
-      document.getElementById("appNameC").value.trim() || "Appraiser C"
+      document.getElementById("appNameA")?.value.trim() || "Appraiser A",
+      document.getElementById("appNameB")?.value.trim() || "Appraiser B",
+      document.getElementById("appNameC")?.value.trim() || "Appraiser C"
     ];
 
     const withinPct = [], masterPct = [], kWithin = [], kMaster = [];
@@ -34,7 +53,8 @@
         t1.push(v1); t2.push(v2);
         if (v1 === v2) wMatch++;
         if (v1 === ref[p] && v2 === ref[p]) mMatch++;
-        stdEx.push(ref[p], ref[p]); appEx.push(v1, v2);
+        stdEx.push(ref[p], ref[p]);
+        appEx.push(v1, v2);
       }
       withinPct.push((wMatch / PARTS) * 100);
       masterPct.push((mMatch / PARTS) * 100);
@@ -60,18 +80,17 @@
     const muted = st.getPropertyValue("--text-muted").trim() || "#94a3b8";
 
     ctx.clearRect(0, 0, c.width, c.height);
-    const pad = { t: 36, r: 72, b: 32, l: 42 };
-    const w = c.width - pad.l - pad.r, h = c.height - pad.t - pad.b;
+    const pad = { t: 36, r: 74, b: 32, l: 42 };
+    const w = c.width - pad.l - pad.r;
+    const h = c.height - pad.t - pad.b;
     const getY = v => pad.t + h - (Math.min(maxV, Math.max(0, v)) / maxV) * h;
 
-    // Title & Legend
     ctx.fillStyle = txt; ctx.font = "bold 12px sans-serif"; ctx.fillText(title, pad.l, 16);
     ctx.fillStyle = "#38bdf8"; ctx.fillRect(pad.l, 22, 10, 8);
     ctx.fillStyle = muted; ctx.font = "10.5px sans-serif"; ctx.fillText("Within", pad.l + 14, 29);
     ctx.fillStyle = "#10b981"; ctx.fillRect(pad.l + 60, 22, 10, 8);
     ctx.fillStyle = muted; ctx.fillText("vs Master", pad.l + 74, 29);
 
-    // Threshold lines
     refs.forEach(r => {
       const y = getY(r.v);
       ctx.strokeStyle = r.color; ctx.setLineDash([4, 3]);
@@ -81,7 +100,6 @@
     });
     ctx.setLineDash([]);
 
-    // Bars
     const groupW = w / labels.length;
     const barW = Math.min(34, groupW * 0.28);
     labels.forEach((lb, i) => {
@@ -101,7 +119,7 @@
     });
   }
 
-  // 3) เชื่อมฟังก์ชันเดิม (ไม่ต้องแก้ Logic ใน index.html)
+  // 4) เชื่อมฟังก์ชันคำนวณ สลับแท็บ เปลี่ยนธีม และล้างตาราง
   const origCalcKappa = window.calculateKappa;
   window.calculateKappa = function () {
     origCalcKappa();
@@ -130,33 +148,67 @@
     }
   };
 
-  // 4) เพิ่มปุ่ม "ตีกลับ" (Reject) ในตาราง Studies Log
+  // แก้ปุ่มล้างตารางให้รองรับทั้ง ANOVA และ KAPPA
+  window.clearCurrentTable = function () {
+    activeDraftId = null;
+    lastResult = null;
+    document.getElementById("resultCard").style.display = "none";
+    const kWrap = document.getElementById("kappaChartsWrap");
+    if (kWrap) kWrap.style.display = "none";
+
+    if (activeModule === "ANOVA") {
+      for (let p = 0; p < PARTS; p++)
+        for (let a = 0; a < APPRAISERS; a++)
+          for (let t = 0; t < TRIALS; t++)
+            document.getElementById(`cell_${p}_${a}_${t}`).value = "";
+      getAnovaMatrix();
+    } else {
+      for (let p = 0; p < PARTS; p++) {
+        document.getElementById(`k_ref_${p}`).value = "OK";
+        for (let a = 0; a < APPRAISERS; a++)
+          for (let t = 0; t < K_TRIALS; t++)
+            document.getElementById(`k_${p}_${a}_${t}`).value = "OK";
+      }
+    }
+  };
+
+  // 5) เพิ่มปุ่ม "ตีกลับ" และ "ลบ" ในตาราง Studies Log
   const origRenderHist = window.renderOnlineHistory;
   window.renderOnlineHistory = function () {
     origRenderHist();
     const canReject = hasRole("OWNER") || hasRole("ADMIN") || hasRole("CHECKER") || hasRole("APPROVER");
-    if (!canReject) return;
+    const canDelete = hasRole("OWNER") || hasRole("ADMIN") || hasRole("APPROVER");
 
     document.querySelectorAll("#historyBody tr").forEach(tr => {
       const tds = tr.querySelectorAll("td");
       if (tds.length < 9) return;
-      const appStat = tds[7].textContent.trim();
-      if (appStat !== "PENDING_CHECK" && appStat !== "CHECKED") return;
-
       const viewBtn = tds[8].querySelector('button[onclick^="loadOnlineItem"]');
       const match = viewBtn && viewBtn.getAttribute("onclick").match(/'([^']+)'/);
       if (!match) return;
+      const sid = match[1];
+      const appStat = tds[7].textContent.trim();
 
-      const rejBtn = document.createElement("button");
-      rejBtn.className = "btn-secondary";
-      rejBtn.style.cssText = "padding:3px 6px; font-size:11px; color:var(--fail); margin-left:3px;";
-      rejBtn.textContent = "ตีกลับ";
-      rejBtn.onclick = () => workflowAction("reject_log", match[1], `ยืนยันตีกลับรายการ ${match[1]} เป็น DRAFT?`);
-      tds[8].appendChild(rejBtn);
+      if (canReject && (appStat === "PENDING_CHECK" || appStat === "CHECKED")) {
+        const rejBtn = document.createElement("button");
+        rejBtn.className = "btn-secondary";
+        rejBtn.style.cssText = "padding:3px 6px; font-size:11px; color:var(--warn); margin-left:3px;";
+        rejBtn.textContent = "ตีกลับ";
+        rejBtn.onclick = () => workflowAction("reject_log", sid, `ยืนยันตีกลับรายการ ${sid} เป็น DRAFT?`);
+        tds[8].appendChild(rejBtn);
+      }
+
+      if (canDelete) {
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn-secondary";
+        delBtn.style.cssText = "padding:3px 6px; font-size:11px; color:var(--fail); margin-left:3px;";
+        delBtn.textContent = "ลบ";
+        delBtn.onclick = () => workflowAction("delete_log", sid, `ยืนยันลบรายการ ${sid} ออกจากระบบ?`);
+        tds[8].appendChild(delBtn);
+      }
     });
   };
 
-  // 5) ส่งออก CSV (รองรับทั้ง ANOVA และ KAPPA)
+  // 6) ส่งออก CSV (รองรับทั้ง ANOVA และ KAPPA)
   window.exportMSACSV = function () {
     if (!lastResult) return alert("กรุณากดคำนวณผล MSA ก่อนส่งออก CSV");
     const sup = document.getElementById("supplierCode").value || "-";
@@ -169,8 +221,10 @@
 
     if (activeModule === "ANOVA") {
       lines.push(["Part", "Appraiser", "Trial", "Value"]);
-      for (let p = 0; p < PARTS; p++) for (let a = 0; a < APPRAISERS; a++) for (let t = 0; t < TRIALS; t++)
-        lines.push([p + 1, String.fromCharCode(65 + a), t + 1, lastResult.rawData[p][a][t]]);
+      for (let p = 0; p < PARTS; p++)
+        for (let a = 0; a < APPRAISERS; a++)
+          for (let t = 0; t < TRIALS; t++)
+            lines.push([p + 1, String.fromCharCode(65 + a), t + 1, lastResult.rawData[p][a][t]]);
     } else {
       lines.push(["Part", "Master_Ref", "AppA_T1", "AppA_T2", "AppB_T1", "AppB_T2", "AppC_T1", "AppC_T2"]);
       for (let p = 0; p < PARTS; p++) {
