@@ -246,6 +246,11 @@
           <canvas id="rChart" width="540" height="230"></canvas>
           <canvas id="xbarChart" width="540" height="230"></canvas>
         </div>
+        <!-- Charts (KAPPA Only) -->
+      <div id="kappaChartsWrap" class="charts-grid" style="display:none;">
+        <canvas id="kappaAgreeChart" width="540" height="230"></canvas>
+        <canvas id="kappaValChart" width="540" height="230"></canvas>
+      </div>
         <canvas id="interChart" width="960" height="230"></canvas>
       </div>
 
@@ -1102,5 +1107,6 @@
     const saved = JSON.parse(localStorage.getItem(KEY_USER) || "null");
     if (saved && saved.token) { authToken = saved.token; currentUser = saved.user; updateAuthUI(); loadFromGoogleSheet(); }
   </script>
+  <script src="msa-addons.js"></script>
 </body>
 </html>
