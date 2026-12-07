@@ -4,6 +4,7 @@
 (function () {
   // 1) ซ่อมกล่องกราฟ ANOVA อัตโนมัติหาก rChart / xbarChart / interChart หายไปจาก index.html
   function ensureAnovaChartsContainer() {
+    document.querySelectorAll("#resultCard > canvas").forEach(el => el.remove());
     const aWrap = document.getElementById("anovaChartsWrap");
     if (!aWrap) return;
     if (!document.getElementById("rChart") || !document.getElementById("xbarChart") || !document.getElementById("interChart")) {
@@ -99,7 +100,7 @@
     const muted = st.getPropertyValue("--text-muted").trim() || "#94a3b8";
 
     ctx.clearRect(0, 0, c.width, c.height);
-    const pad = { t: 36, r: 74, b: 32, l: 42 };
+    const pad = { t: 52, r: 74, b: 32, l: 42 };
     const w = c.width - pad.l - pad.r;
     const h = c.height - pad.t - pad.b;
     const getY = v => pad.t + h - (Math.min(maxV, Math.max(0, v)) / maxV) * h;
